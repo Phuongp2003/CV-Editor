@@ -177,7 +177,10 @@ function executeHtmlDownload(filename: string) {
   let googleFontLink =
     '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">'
 
-  if (store.selectedFont === 'arial') {
+  if (store.selectedFont === 'garamond') {
+    fontCssFamily = "'EB Garamond', serif"
+    googleFontLink = '<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&display=swap" rel="stylesheet">'
+  } else if (store.selectedFont === 'arial') {
     fontCssFamily = 'Arial, Helvetica, sans-serif'
     googleFontLink = ''
   } else if (store.selectedFont === 'custom' && store.customFontName) {

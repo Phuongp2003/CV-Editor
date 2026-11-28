@@ -4,7 +4,7 @@
  * Templates
  * - harvard: Harvard OCS layout. Centered name and contact line, left-aligned bold uppercase section headings with a rule,
  *   ORGANIZATION (bold) + location on one line, Position (italic) + dates on the next, hanging-indent bullets,
- *   ragged-right text, black only. Default font Times (a standard PDF font: tiny file, clean text extraction).
+ *   ragged-right text, black only. Default font Noto Sans (embedded for consistent Unicode glyphs and metrics).
  * - modern: the original layout. Left headings, justified bullets, grey dates, blue links.
  */
 import { jsPDF } from 'jspdf'

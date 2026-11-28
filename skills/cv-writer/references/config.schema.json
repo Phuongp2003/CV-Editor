@@ -8,7 +8,7 @@
     "template": { "enum": ["harvard", "modern"], "default": "modern" },
     "language": { "type": "string", "minLength": 1 },
     "sizeMultiplier": { "type": "number", "minimum": 0.8, "maximum": 1.6, "default": 1.0 },
-    "selectedFont": { "enum": ["notosans", "times", "arial", "garamond", "custom"], "default": "garamond" },
+    "selectedFont": { "enum": ["notosans", "times", "arial", "garamond", "custom"], "default": "notosans" },
     "customFontName": { "type": "string" },
     "experienceHeaderStyle": { "enum": ["classic", "role-company", "one-line"], "default": "classic" },
     "bulletChars": { "type": "object", "required": ["l1", "l2", "l3"], "properties": { "l1": { "type": "string" }, "l2": { "type": "string" }, "l3": { "type": "string" } }, "additionalProperties": false },

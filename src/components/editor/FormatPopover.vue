@@ -30,6 +30,7 @@ const languages = [
   { label: '中文', value: 'Chinese' },
 ]
 const fonts = computed(() => [
+  { label: t('font_notosans'), value: 'notosans' },
   { label: t('font_times'), value: 'times' },
   { label: t('font_garamond'), value: 'garamond' },
   { label: t('font_arial'), value: 'arial' },

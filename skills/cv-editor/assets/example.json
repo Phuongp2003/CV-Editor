@@ -80,7 +80,7 @@
   },
   "template": "modern",
   "language": "English",
-  "selectedFont": "garamond",
+  "selectedFont": "notosans",
   "experienceHeaderStyle": "classic",
   "sectionsOrder": ["objective", "experience", "projects", "education", "skills", "certificates", "summary"],
   "disabledSections": ["summary"]

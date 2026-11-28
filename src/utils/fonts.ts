@@ -1,11 +1,12 @@
 /**
- * Embedded PDF fonts are big (EB Garamond ~4 MB, CJK 15-27 MB each), so they load on demand
+ * Embedded PDF fonts are big (Noto Sans and EB Garamond ~1 MB each, CJK 15-27 MB each), so they load on demand
  * instead of blocking every page load. Standard PDF fonts (Times, Helvetica) need nothing.
  */
-type Group = 'latin' | 'ja' | 'ko' | 'zh'
+type Group = 'notosans' | 'garamond' | 'ja' | 'ko' | 'zh' | 'custom'
 
-const FILES: Record<Group, { files: [string, string]; vars: [string, string] }> = {
-  latin: { files: ['EBGaramond-Regular-normal.js', 'EBGaramond-Bold-normal.js'], vars: ['font', 'fontBold'] },
+const FILES: Record<Exclude<Group, 'custom'>, { files: [string, string]; vars: [string, string] }> = {
+  notosans: { files: ['NotoSans-Regular-normal.js', 'NotoSans-Bold-normal.js'], vars: ['fontNoto', 'fontNotoBold'] },
+  garamond: { files: ['EBGaramond-Regular-normal.js', 'EBGaramond-Bold-normal.js'], vars: ['fontEbg', 'fontEbgBold'] },
   ja: { files: ['NotoSansJP-Regular-normal.js', 'NotoSansJP-Bold-normal.js'], vars: ['RegJap', 'Boldjap'] },
   ko: { files: ['NotoSansKR-Regular-normal.js', 'NotoSansKR-Bold-normal.js'], vars: ['KrRegular', 'KrBold'] },
   zh: { files: ['NotoSansSC-Regular-normal.js', 'NotoSansSC-Bold-normal.js'], vars: ['RegCN', 'BoldCN'] },
@@ -15,12 +16,17 @@ export function fontGroup(language: string): Group {
   if (language === 'Japanese' || language === 'ja') return 'ja'
   if (language === 'Korean' || language === 'ko') return 'ko'
   if (language === 'Chinese' || language === 'zh') return 'zh'
-  return 'latin'
+  return 'notosans'
 }
 
 /** Base64 TTF data for the group's regular/bold, or null if not loaded yet. */
 export function loadedFonts(group: Group): { normal: string; bold: string } | null {
   const w = window as unknown as Record<string, string | undefined>
+  if (group === 'custom') {
+    return w.customFontRegular && w.customFontBold
+      ? { normal: w.customFontRegular, bold: w.customFontBold }
+      : null
+  }
   const [n, b] = FILES[group].vars
   const normal = w[n]
   const bold = w[b]
@@ -31,6 +37,7 @@ const pending = new Map<Group, Promise<void>>()
 
 export function ensureFonts(group: Group): Promise<void> {
   if (loadedFonts(group)) return Promise.resolve()
+  if (group === 'custom') return Promise.reject(new Error('Custom PDF fonts can only be loaded by the CLI'))
   const existing = pending.get(group)
   if (existing) return existing
   const base = import.meta.env.BASE_URL || '/'
@@ -58,12 +65,10 @@ export function isWinAnsi(text: string): boolean {
   )
 }
 
-export type PdfFontChoice = 'times' | 'garamond' | 'arial' | 'custom'
+export type PdfFontChoice = 'notosans' | 'times' | 'garamond' | 'arial' | 'custom'
 
-/** Old saved value 'notosans' actually embedded EB Garamond. */
 export function normalizeFontChoice(v: string): PdfFontChoice {
-  if (v === 'notosans') return 'garamond'
-  return (['times', 'garamond', 'arial', 'custom'] as const).includes(v as PdfFontChoice)
+  return (['notosans', 'times', 'garamond', 'arial', 'custom'] as const).includes(v as PdfFontChoice)
     ? (v as PdfFontChoice)
     : 'times'
 }
@@ -79,9 +84,14 @@ export interface ResolvedFont {
 
 export function resolvePdfFont(choice: string, customName: string, language: string, text: string): ResolvedFont {
   const group = fontGroup(language)
-  if (group !== 'latin') return { family: 'NotoSans', embed: group, fellBack: false }
+  if (group !== 'notosans') return { family: 'NotoSans', embed: group, fellBack: false }
   const c = normalizeFontChoice(choice)
-  if (c === 'garamond') return { family: 'NotoSans', embed: 'latin', fellBack: false }
+  if (c === 'notosans') return { family: 'NotoSans', embed: 'notosans', fellBack: false }
+  if (c === 'garamond') return { family: 'EBGaramond', embed: 'garamond', fellBack: false }
+  if (c === 'custom') {
+    const fonts = window as unknown as Record<string, string | undefined>
+    if (fonts.customFontRegular && fonts.customFontBold) return { family: 'CustomFont', embed: 'custom', fellBack: false }
+  }
   let family = c === 'arial' ? 'helvetica' : 'times'
   if (c === 'custom') {
     const name = customName.trim().toLowerCase()
@@ -91,6 +101,6 @@ export function resolvePdfFont(choice: string, customName: string, language: str
         ? 'courier'
         : 'times'
   }
-  if (!isWinAnsi(text)) return { family: 'NotoSans', embed: 'latin', fellBack: true }
+  if (!isWinAnsi(text)) return { family: 'NotoSans', embed: 'notosans', fellBack: true }
   return { family, embed: null, fellBack: false }
 }

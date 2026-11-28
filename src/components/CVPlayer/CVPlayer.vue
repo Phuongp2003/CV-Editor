@@ -130,7 +130,7 @@ onUnmounted(() => {
       </div>
       <div class="flex items-center gap-1.5">
         <UTooltip v-if="fontFellBack" :text="t('font_fallback_hint')">
-          <UBadge color="neutral" variant="soft" size="sm" icon="i-lucide-type">EB Garamond</UBadge>
+          <UBadge color="neutral" variant="soft" size="sm" icon="i-lucide-type">Noto Sans</UBadge>
         </UTooltip>
         <UBadge
           v-if="store.pdfPageCount"
@@ -150,7 +150,9 @@ onUnmounted(() => {
         :key="pdfBlobUrl"
         :src="pdfBlobUrl + '#toolbar=0&navpanes=0&view=FitH'"
         :title="t('pdf_preview_title')"
-        class="absolute inset-0 w-full h-full border-0"
+        scrolling="yes"
+        class="absolute inset-0 w-full h-full border-0 overflow-auto"
+        style="touch-action: pan-y; overscroll-behavior: contain"
       ></iframe>
       <div v-else class="absolute inset-0 flex items-center justify-center text-sm text-muted">
         {{ renderError || t('pdf_preview_title') + '…' }}

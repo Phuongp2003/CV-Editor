@@ -215,7 +215,9 @@ export const useCVStore = defineStore('cv', () => {
   /** General scaling multiplier for fonts and margins in output PDF/DOCX files. */
   const sizeMultiplier = ref(Number(getLocal('cv_sizeMultiplier', '1')))
   /** Font family selection. Defaults to the v1.0.1 NotoSans/Calibri face. */
-  const selectedFont = ref<string>(normalizeFontChoice(getLocal('cv_selectedFont', 'garamond')))
+  const savedFont = getLocal('cv_selectedFont', 'notosans')
+  // Earlier builds labeled their embedded Calibri data as Garamond; preserve that appearance as Noto Sans.
+  const selectedFont = ref<string>(normalizeFontChoice(savedFont === 'garamond' ? 'notosans' : savedFont))
   /** Optional custom font family name to render in PDF/DOCX (system fonts). */
   const customFontName = ref(getLocal('cv_customFontName', ''))
   /** Target language of the CV contents. */

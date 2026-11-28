@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-import { n as e, t } from "./rolldown-runtime-Dw4lsX4b.js";
-import { t as n } from "./typeof-BPvFRMZW.js";
-// node_modules/core-js/internals/global-this.js
-var r = /* @__PURE__ */ t(((e, t, n) => {
-	var r = function(e) {
+import { t as e } from "./typeof-CvYXprKY.js";
+import { n as t, t as n } from "./fynx-cv.mjs";
+//#region node_modules/core-js/internals/global-this.js
+var r = /* @__PURE__ */ n(((e, t) => {
+	var n = function(e) {
 		return e && e.Math === Math && e;
 	};
-	t.exports = r(typeof globalThis == "object" && globalThis) || r(typeof window == "object" && window) || r(typeof self == "object" && self) || r(typeof global == "object" && global) || r(typeof n == "object" && n) || (function() {
+	t.exports = n(typeof globalThis == "object" && globalThis) || n(typeof window == "object" && window) || n(typeof self == "object" && self) || n(typeof global == "object" && global) || n(typeof e == "object" && e) || (function() {
 		return this;
 	})() || Function("return this")();
-})), i = /* @__PURE__ */ t(((e, t) => {
+})), i = /* @__PURE__ */ n(((e, t) => {
 	t.exports = function(e) {
 		try {
 			return !!e();
@@ -17,29 +17,29 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			return !0;
 		}
 	};
-})), a = /* @__PURE__ */ t(((e, t) => {
+})), a = /* @__PURE__ */ n(((e, t) => {
 	t.exports = !i()(function() {
 		return Object.defineProperty({}, 1, { get: function() {
 			return 7;
 		} })[1] !== 7;
 	});
-})), o = /* @__PURE__ */ t(((e, t) => {
+})), o = /* @__PURE__ */ n(((e, t) => {
 	t.exports = !i()(function() {
 		var e = function() {}.bind();
 		return typeof e != "function" || e.hasOwnProperty("prototype");
 	});
-})), s = /* @__PURE__ */ t(((e, t) => {
+})), s = /* @__PURE__ */ n(((e, t) => {
 	var n = o(), r = Function.prototype.call;
 	t.exports = n ? r.bind(r) : function() {
 		return r.apply(r, arguments);
 	};
-})), c = /* @__PURE__ */ t(((e) => {
+})), c = /* @__PURE__ */ n(((e) => {
 	var t = {}.propertyIsEnumerable, n = Object.getOwnPropertyDescriptor;
 	e.f = n && !t.call({ 1: 2 }, 1) ? function(e) {
 		var t = n(this, e);
 		return !!t && t.enumerable;
 	} : t;
-})), l = /* @__PURE__ */ t(((e, t) => {
+})), l = /* @__PURE__ */ n(((e, t) => {
 	t.exports = function(e, t) {
 		return {
 			enumerable: !(e & 1),
@@ -48,76 +48,76 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			value: t
 		};
 	};
-})), u = /* @__PURE__ */ t(((e, t) => {
+})), u = /* @__PURE__ */ n(((e, t) => {
 	var n = o(), r = Function.prototype, i = r.call, a = n && r.bind.bind(i, i);
 	t.exports = n ? a : function(e) {
 		return function() {
 			return i.apply(e, arguments);
 		};
 	};
-})), d = /* @__PURE__ */ t(((e, t) => {
+})), d = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = n({}.toString), i = n("".slice);
 	t.exports = function(e) {
 		return i(r(e), 8, -1);
 	};
-})), f = /* @__PURE__ */ t(((e, t) => {
+})), f = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = i(), a = d(), o = Object, s = n("".split);
 	t.exports = r(function() {
 		return !o("z").propertyIsEnumerable(0);
 	}) ? function(e) {
 		return a(e) === "String" ? s(e, "") : o(e);
 	} : o;
-})), p = /* @__PURE__ */ t(((e, t) => {
+})), p = /* @__PURE__ */ n(((e, t) => {
 	t.exports = function(e) {
 		return e == null;
 	};
-})), m = /* @__PURE__ */ t(((e, t) => {
+})), m = /* @__PURE__ */ n(((e, t) => {
 	var n = p(), r = TypeError;
 	t.exports = function(e) {
 		if (n(e)) throw new r("Can't call method on " + e);
 		return e;
 	};
-})), h = /* @__PURE__ */ t(((e, t) => {
+})), h = /* @__PURE__ */ n(((e, t) => {
 	var n = f(), r = m();
 	t.exports = function(e) {
 		return n(r(e));
 	};
-})), g = /* @__PURE__ */ t(((e, t) => {
+})), g = /* @__PURE__ */ n(((e, t) => {
 	var n = typeof document == "object" && document.all;
 	t.exports = n === void 0 && n !== void 0 ? function(e) {
 		return typeof e == "function" || e === n;
 	} : function(e) {
 		return typeof e == "function";
 	};
-})), _ = /* @__PURE__ */ t(((e, t) => {
+})), _ = /* @__PURE__ */ n(((e, t) => {
 	var n = g();
 	t.exports = function(e) {
 		return typeof e == "object" ? e !== null : n(e);
 	};
-})), v = /* @__PURE__ */ t(((e, t) => {
+})), v = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = g(), a = function(e) {
 		return i(e) ? e : void 0;
 	};
 	t.exports = function(e, t) {
 		return arguments.length < 2 ? a(n[e]) : n[e] && n[e][t];
 	};
-})), y = /* @__PURE__ */ t(((e, t) => {
+})), y = /* @__PURE__ */ n(((e, t) => {
 	t.exports = u()({}.isPrototypeOf);
-})), b = /* @__PURE__ */ t(((e, t) => {
+})), b = /* @__PURE__ */ n(((e, t) => {
 	var n = r().navigator, i = n && n.userAgent;
 	t.exports = i ? String(i) : "";
-})), x = /* @__PURE__ */ t(((e, t) => {
+})), x = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = b(), a = n.process, o = n.Deno, s = a && a.versions || o && o.version, c = s && s.v8, l, u;
 	c && (l = c.split("."), u = l[0] > 0 && l[0] < 4 ? 1 : +(l[0] + l[1])), !u && i && (l = i.match(/Edge\/(\d+)/), (!l || l[1] >= 74) && (l = i.match(/Chrome\/(\d+)/), l && (u = +l[1]))), t.exports = u;
-})), S = /* @__PURE__ */ t(((e, t) => {
+})), S = /* @__PURE__ */ n(((e, t) => {
 	var n = x(), a = i(), o = r().String;
 	t.exports = !!Object.getOwnPropertySymbols && !a(function() {
 		var e = Symbol("symbol detection");
 		return !o(e) || !(Object(e) instanceof Symbol) || !Symbol.sham && n && n < 41;
 	});
-})), C = /* @__PURE__ */ t(((e, t) => {
+})), C = /* @__PURE__ */ n(((e, t) => {
 	t.exports = S() && !Symbol.sham && typeof Symbol.iterator == "symbol";
-})), w = /* @__PURE__ */ t(((e, t) => {
+})), w = /* @__PURE__ */ n(((e, t) => {
 	var n = v(), r = g(), i = y(), a = C(), o = Object;
 	t.exports = a ? function(e) {
 		return typeof e == "symbol";
@@ -125,7 +125,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		var t = n("Symbol");
 		return r(t) && i(t.prototype, o(e));
 	};
-})), T = /* @__PURE__ */ t(((e, t) => {
+})), T = /* @__PURE__ */ n(((e, t) => {
 	var n = String;
 	t.exports = function(e) {
 		try {
@@ -134,28 +134,28 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			return "Object";
 		}
 	};
-})), E = /* @__PURE__ */ t(((e, t) => {
+})), E = /* @__PURE__ */ n(((e, t) => {
 	var n = g(), r = T(), i = TypeError;
 	t.exports = function(e) {
 		if (n(e)) return e;
 		throw new i(r(e) + " is not a function");
 	};
-})), D = /* @__PURE__ */ t(((e, t) => {
+})), D = /* @__PURE__ */ n(((e, t) => {
 	var n = E(), r = p();
 	t.exports = function(e, t) {
 		var i = e[t];
 		return r(i) ? void 0 : n(i);
 	};
-})), O = /* @__PURE__ */ t(((e, t) => {
+})), O = /* @__PURE__ */ n(((e, t) => {
 	var n = s(), r = g(), i = _(), a = TypeError;
 	t.exports = function(e, t) {
 		var o, s;
 		if (t === "string" && r(o = e.toString) && !i(s = n(o, e)) || r(o = e.valueOf) && !i(s = n(o, e)) || t !== "string" && r(o = e.toString) && !i(s = n(o, e))) return s;
 		throw new a("Can't convert object to primitive value");
 	};
-})), k = /* @__PURE__ */ t(((e, t) => {
+})), k = /* @__PURE__ */ n(((e, t) => {
 	t.exports = !1;
-})), A = /* @__PURE__ */ t(((e, t) => {
+})), A = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = Object.defineProperty;
 	t.exports = function(e, t) {
 		try {
@@ -169,7 +169,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		}
 		return t;
 	};
-})), j = /* @__PURE__ */ t(((e, t) => {
+})), j = /* @__PURE__ */ n(((e, t) => {
 	var n = k(), i = r(), a = A(), o = "__core-js_shared__", s = t.exports = i[o] || a(o, {});
 	(s.versions ||= []).push({
 		version: "3.49.0",
@@ -178,32 +178,32 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		license: "https://github.com/zloirock/core-js/blob/v3.49.0/LICENSE",
 		source: "https://github.com/zloirock/core-js"
 	});
-})), M = /* @__PURE__ */ t(((e, t) => {
+})), M = /* @__PURE__ */ n(((e, t) => {
 	var n = j();
 	t.exports = function(e, t) {
 		return n[e] || (n[e] = t || {});
 	};
-})), N = /* @__PURE__ */ t(((e, t) => {
+})), N = /* @__PURE__ */ n(((e, t) => {
 	var n = m(), r = Object;
 	t.exports = function(e) {
 		return r(n(e));
 	};
-})), P = /* @__PURE__ */ t(((e, t) => {
+})), P = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = N(), i = n({}.hasOwnProperty);
 	t.exports = Object.hasOwn || function(e, t) {
 		return i(r(e), t);
 	};
-})), F = /* @__PURE__ */ t(((e, t) => {
+})), F = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = 0, i = Math.random(), a = n(1.1.toString);
 	t.exports = function(e) {
 		return "Symbol(" + (e === void 0 ? "" : e) + ")_" + a(++r + i, 36);
 	};
-})), I = /* @__PURE__ */ t(((e, t) => {
+})), I = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = M(), a = P(), o = F(), s = S(), c = C(), l = n.Symbol, u = i("wks"), d = c ? l.for || l : l && l.withoutSetter || o;
 	t.exports = function(e) {
 		return a(u, e) || (u[e] = s && a(l, e) ? l[e] : d("Symbol." + e)), u[e];
 	};
-})), L = /* @__PURE__ */ t(((e, t) => {
+})), L = /* @__PURE__ */ n(((e, t) => {
 	var n = s(), r = _(), i = w(), a = D(), o = O(), c = I(), l = TypeError, u = c("toPrimitive");
 	t.exports = function(e, t) {
 		if (!r(e) || i(e)) return e;
@@ -214,25 +214,25 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		}
 		return t === void 0 && (t = "number"), o(e, t);
 	};
-})), R = /* @__PURE__ */ t(((e, t) => {
+})), R = /* @__PURE__ */ n(((e, t) => {
 	var n = L(), r = w();
 	t.exports = function(e) {
 		var t = n(e, "string");
 		return r(t) ? t : t + "";
 	};
-})), z = /* @__PURE__ */ t(((e, t) => {
+})), z = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = _(), a = n.document, o = i(a) && i(a.createElement);
 	t.exports = function(e) {
 		return o ? a.createElement(e) : {};
 	};
-})), ee = /* @__PURE__ */ t(((e, t) => {
+})), ee = /* @__PURE__ */ n(((e, t) => {
 	var n = a(), r = i(), o = z();
 	t.exports = !n && !r(function() {
 		return Object.defineProperty(o("div"), "a", { get: function() {
 			return 7;
 		} }).a !== 7;
 	});
-})), te = /* @__PURE__ */ t(((e) => {
+})), te = /* @__PURE__ */ n(((e) => {
 	var t = a(), n = s(), r = c(), i = l(), o = h(), u = R(), d = P(), f = ee(), p = Object.getOwnPropertyDescriptor;
 	e.f = t ? p : function(e, t) {
 		if (e = o(e), t = u(t), f) try {
@@ -240,7 +240,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		} catch {}
 		if (d(e, t)) return i(!n(r.f, e, t), e[t]);
 	};
-})), ne = /* @__PURE__ */ t(((e, t) => {
+})), ne = /* @__PURE__ */ n(((e, t) => {
 	var n = a(), r = i();
 	t.exports = n && r(function() {
 		return Object.defineProperty(function() {}, "prototype", {
@@ -248,13 +248,13 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			writable: !1
 		}).prototype !== 42;
 	});
-})), B = /* @__PURE__ */ t(((e, t) => {
+})), B = /* @__PURE__ */ n(((e, t) => {
 	var n = _(), r = String, i = TypeError;
 	t.exports = function(e) {
 		if (n(e)) return e;
 		throw new i(r(e) + " is not an object");
 	};
-})), re = /* @__PURE__ */ t(((e) => {
+})), re = /* @__PURE__ */ n(((e) => {
 	var t = a(), n = ee(), r = ne(), i = B(), o = R(), s = TypeError, c = Object.defineProperty, l = Object.getOwnPropertyDescriptor, u = "enumerable", d = "configurable", f = "writable";
 	e.f = t ? r ? function(e, t, n) {
 		if (i(e), t = o(t), i(n), typeof e == "function" && t === "prototype" && "value" in n && f in n && !n[f]) {
@@ -273,36 +273,36 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		if ("get" in r || "set" in r) throw new s("Accessors not supported");
 		return "value" in r && (e[t] = r.value), e;
 	};
-})), ie = /* @__PURE__ */ t(((e, t) => {
+})), ie = /* @__PURE__ */ n(((e, t) => {
 	var n = a(), r = re(), i = l();
 	t.exports = n ? function(e, t, n) {
 		return r.f(e, t, i(1, n));
 	} : function(e, t, n) {
 		return e[t] = n, e;
 	};
-})), ae = /* @__PURE__ */ t(((e, t) => {
+})), ae = /* @__PURE__ */ n(((e, t) => {
 	var n = a(), r = P(), i = Function.prototype, o = n && Object.getOwnPropertyDescriptor, s = r(i, "name");
 	t.exports = {
 		EXISTS: s,
 		PROPER: s && function() {}.name === "something",
 		CONFIGURABLE: s && (!n || n && o(i, "name").configurable)
 	};
-})), oe = /* @__PURE__ */ t(((e, t) => {
+})), oe = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = g(), i = j(), a = n(Function.toString);
 	r(i.inspectSource) || (i.inspectSource = function(e) {
 		return a(e);
 	}), t.exports = i.inspectSource;
-})), se = /* @__PURE__ */ t(((e, t) => {
+})), se = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = g(), a = n.WeakMap;
 	t.exports = i(a) && /native code/.test(String(a));
-})), ce = /* @__PURE__ */ t(((e, t) => {
+})), ce = /* @__PURE__ */ n(((e, t) => {
 	var n = M(), r = F(), i = n("keys");
 	t.exports = function(e) {
 		return i[e] || (i[e] = r(e));
 	};
-})), le = /* @__PURE__ */ t(((e, t) => {
+})), le = /* @__PURE__ */ n(((e, t) => {
 	t.exports = {};
-})), ue = /* @__PURE__ */ t(((e, t) => {
+})), ue = /* @__PURE__ */ n(((e, t) => {
 	var n = se(), i = r(), a = _(), o = ie(), s = P(), c = j(), l = ce(), u = le(), d = "Object already initialized", f = i.TypeError, p = i.WeakMap, m, h, g, v = function(e) {
 		return g(e) ? h(e) : m(e, {});
 	}, y = function(e) {
@@ -340,7 +340,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		enforce: v,
 		getterFor: y
 	};
-})), de = /* @__PURE__ */ t(((e, t) => {
+})), de = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = i(), o = g(), s = P(), c = a(), l = ae().CONFIGURABLE, d = oe(), f = ue(), p = f.enforce, m = f.get, h = String, _ = Object.defineProperty, v = n("".slice), y = n("".replace), b = n([].join), x = c && !r(function() {
 		return _(function() {}, "length", { value: 8 }).length !== 8;
 	}), S = String(String).split("String"), C = t.exports = function(e, t, n) {
@@ -357,7 +357,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 	Function.prototype.toString = C(function() {
 		return o(this) && m(this).source || d(this);
 	}, "toString");
-})), fe = /* @__PURE__ */ t(((e, t) => {
+})), fe = /* @__PURE__ */ n(((e, t) => {
 	var n = g(), r = re(), i = de(), a = A();
 	t.exports = function(e, t, o, s) {
 		s ||= {};
@@ -376,36 +376,36 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		}
 		return e;
 	};
-})), pe = /* @__PURE__ */ t(((e, t) => {
+})), pe = /* @__PURE__ */ n(((e, t) => {
 	var n = Math.ceil, r = Math.floor;
 	t.exports = Math.trunc || function(e) {
 		var t = +e;
 		return (t > 0 ? r : n)(t);
 	};
-})), me = /* @__PURE__ */ t(((e, t) => {
+})), me = /* @__PURE__ */ n(((e, t) => {
 	var n = pe();
 	t.exports = function(e) {
 		var t = +e;
 		return t !== t || t === 0 ? 0 : n(t);
 	};
-})), he = /* @__PURE__ */ t(((e, t) => {
+})), he = /* @__PURE__ */ n(((e, t) => {
 	var n = me(), r = Math.max, i = Math.min;
 	t.exports = function(e, t) {
 		var a = n(e);
 		return a < 0 ? r(a + t, 0) : i(a, t);
 	};
-})), V = /* @__PURE__ */ t(((e, t) => {
+})), V = /* @__PURE__ */ n(((e, t) => {
 	var n = me(), r = Math.min;
 	t.exports = function(e) {
 		var t = n(e);
 		return t > 0 ? r(t, 9007199254740991) : 0;
 	};
-})), ge = /* @__PURE__ */ t(((e, t) => {
+})), ge = /* @__PURE__ */ n(((e, t) => {
 	var n = V();
 	t.exports = function(e) {
 		return n(e.length);
 	};
-})), _e = /* @__PURE__ */ t(((e, t) => {
+})), _e = /* @__PURE__ */ n(((e, t) => {
 	var n = h(), r = he(), i = ge(), a = function(e) {
 		return function(t, a, o) {
 			var s = n(t), c = i(s);
@@ -421,7 +421,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		includes: a(!0),
 		indexOf: a(!1)
 	};
-})), H = /* @__PURE__ */ t(((e, t) => {
+})), H = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = P(), i = h(), a = _e().indexOf, o = le(), s = n([].push);
 	t.exports = function(e, t) {
 		var n = i(e), c = 0, l = [], u;
@@ -429,7 +429,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		for (; t.length > c;) r(n, u = t[c++]) && (~a(l, u) || s(l, u));
 		return l;
 	};
-})), ve = /* @__PURE__ */ t(((e, t) => {
+})), ve = /* @__PURE__ */ n(((e, t) => {
 	t.exports = [
 		"constructor",
 		"hasOwnProperty",
@@ -439,20 +439,20 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		"toString",
 		"valueOf"
 	];
-})), ye = /* @__PURE__ */ t(((e) => {
+})), ye = /* @__PURE__ */ n(((e) => {
 	var t = H(), n = ve().concat("length", "prototype");
 	e.f = Object.getOwnPropertyNames || function(e) {
 		return t(e, n);
 	};
-})), be = /* @__PURE__ */ t(((e) => {
+})), be = /* @__PURE__ */ n(((e) => {
 	e.f = Object.getOwnPropertySymbols;
-})), xe = /* @__PURE__ */ t(((e, t) => {
+})), xe = /* @__PURE__ */ n(((e, t) => {
 	var n = v(), r = u(), i = ye(), a = be(), o = B(), s = r([].concat);
 	t.exports = n("Reflect", "ownKeys") || function(e) {
 		var t = i.f(o(e)), n = a.f;
 		return n ? s(t, n(e)) : t;
 	};
-})), Se = /* @__PURE__ */ t(((e, t) => {
+})), Se = /* @__PURE__ */ n(((e, t) => {
 	var n = P(), r = xe(), i = te(), a = re();
 	t.exports = function(e, t, o) {
 		for (var s = r(t), c = a.f, l = i.f, u = 0; u < s.length; u++) {
@@ -460,7 +460,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			!n(e, d) && !(o && n(o, d)) && c(e, d, l(t, d));
 		}
 	};
-})), Ce = /* @__PURE__ */ t(((e, t) => {
+})), Ce = /* @__PURE__ */ n(((e, t) => {
 	var n = i(), r = g(), a = /#|\.prototype\./, o = function(e, t) {
 		var i = c[s(e)];
 		return i === u ? !0 : i === l ? !1 : r(t) ? n(t) : !!t;
@@ -468,7 +468,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		return String(e).replace(a, ".").toLowerCase();
 	}, c = o.data = {}, l = o.NATIVE = "N", u = o.POLYFILL = "P";
 	t.exports = o;
-})), U = /* @__PURE__ */ t(((e, t) => {
+})), U = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = te().f, a = ie(), o = fe(), s = A(), c = Se(), l = Ce();
 	t.exports = function(e, t) {
 		var r = e.target, u = e.global, d = e.stat, f, p = u ? n : d ? n[r] || s(r, {}) : n[r] && n[r].prototype, m, h, g, _;
@@ -480,36 +480,36 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			(e.sham || h && h.sham) && a(g, "sham", !0), o(p, m, g, e);
 		}
 	};
-})), we = /* @__PURE__ */ t(((e, t) => {
+})), we = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = b(), a = d(), o = function(e) {
 		return i.slice(0, e.length) === e;
 	};
 	t.exports = (function() {
 		return o("Bun/") ? "BUN" : o("Cloudflare-Workers") ? "CLOUDFLARE" : o("Deno/") ? "DENO" : o("Node.js/") ? "NODE" : n.Bun && typeof Bun.version == "string" ? "BUN" : n.Deno && typeof Deno.version == "object" ? "DENO" : a(n.process) === "process" ? "NODE" : n.window && n.document ? "BROWSER" : "REST";
 	})();
-})), Te = /* @__PURE__ */ t(((e, t) => {
+})), Te = /* @__PURE__ */ n(((e, t) => {
 	t.exports = we() === "NODE";
-})), Ee = /* @__PURE__ */ t(((e, t) => {
+})), Ee = /* @__PURE__ */ n(((e, t) => {
 	t.exports = r();
-})), De = /* @__PURE__ */ t(((e, t) => {
+})), De = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = E();
 	t.exports = function(e, t, i) {
 		try {
 			return n(r(Object.getOwnPropertyDescriptor(e, t)[i]));
 		} catch {}
 	};
-})), Oe = /* @__PURE__ */ t(((e, t) => {
+})), Oe = /* @__PURE__ */ n(((e, t) => {
 	var n = _();
 	t.exports = function(e) {
 		return n(e) || e === null;
 	};
-})), ke = /* @__PURE__ */ t(((e, t) => {
+})), ke = /* @__PURE__ */ n(((e, t) => {
 	var n = Oe(), r = String, i = TypeError;
 	t.exports = function(e) {
 		if (n(e)) return e;
 		throw new i("Can't set " + r(e) + " as a prototype");
 	};
-})), Ae = /* @__PURE__ */ t(((e, t) => {
+})), Ae = /* @__PURE__ */ n(((e, t) => {
 	var n = De(), r = _(), i = m(), a = ke();
 	t.exports = Object.setPrototypeOf || ("__proto__" in {} ? function() {
 		var e = !1, t = {}, o;
@@ -520,7 +520,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			return i(t), a(n), r(t) && (e ? o(t, n) : t.__proto__ = n), t;
 		};
 	}() : void 0);
-})), je = /* @__PURE__ */ t(((e, t) => {
+})), je = /* @__PURE__ */ n(((e, t) => {
 	var n = re().f, r = P(), i = I()("toStringTag");
 	t.exports = function(e, t, a) {
 		e && !a && (e = e.prototype), e && !r(e, i) && n(e, i, {
@@ -528,12 +528,12 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			value: t
 		});
 	};
-})), Me = /* @__PURE__ */ t(((e, t) => {
+})), Me = /* @__PURE__ */ n(((e, t) => {
 	var n = de(), r = re();
 	t.exports = function(e, t, i) {
 		return i.get && n(i.get, t, { getter: !0 }), i.set && n(i.set, t, { setter: !0 }), r.f(e, t, i);
 	};
-})), Ne = /* @__PURE__ */ t(((e, t) => {
+})), Ne = /* @__PURE__ */ n(((e, t) => {
 	var n = v(), r = Me(), i = I(), o = a(), s = i("species");
 	t.exports = function(e) {
 		var t = n(e);
@@ -544,16 +544,16 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			}
 		});
 	};
-})), W = /* @__PURE__ */ t(((e, t) => {
+})), W = /* @__PURE__ */ n(((e, t) => {
 	var n = y(), r = TypeError;
 	t.exports = function(e, t) {
 		if (n(t, e)) return e;
 		throw new r("Incorrect invocation");
 	};
-})), Pe = /* @__PURE__ */ t(((e, t) => {
+})), Pe = /* @__PURE__ */ n(((e, t) => {
 	var n = I()("toStringTag"), r = {};
 	r[n] = "z", t.exports = String(r) === "[object z]";
-})), Fe = /* @__PURE__ */ t(((e, t) => {
+})), Fe = /* @__PURE__ */ n(((e, t) => {
 	var n = Pe(), r = g(), i = d(), a = I()("toStringTag"), o = Object, s = i(function() {
 		return arguments;
 	}()) === "Arguments", c = function(e, t) {
@@ -565,7 +565,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		var t, n, l;
 		return e === void 0 ? "Undefined" : e === null ? "Null" : typeof (n = c(t = o(e), a)) == "string" ? n : s ? i(t) : (l = i(t)) === "Object" && r(t.callee) ? "Arguments" : l;
 	};
-})), Ie = /* @__PURE__ */ t(((e, t) => {
+})), Ie = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = i(), a = g(), o = Fe(), s = v(), c = oe(), l = function() {}, d = s("Reflect", "construct"), f = /^\s*(?:class|function)\b/, p = n(f.exec), m = !f.test(l), h = function(e) {
 		if (!a(e)) return !1;
 		try {
@@ -592,49 +592,49 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			e = !0;
 		}) || e;
 	}) ? _ : h;
-})), Le = /* @__PURE__ */ t(((e, t) => {
+})), Le = /* @__PURE__ */ n(((e, t) => {
 	var n = Ie(), r = T(), i = TypeError;
 	t.exports = function(e) {
 		if (n(e)) return e;
 		throw new i(r(e) + " is not a constructor");
 	};
-})), Re = /* @__PURE__ */ t(((e, t) => {
+})), Re = /* @__PURE__ */ n(((e, t) => {
 	var n = B(), r = Le(), i = p(), a = I()("species");
 	t.exports = function(e, t) {
 		var o = n(e).constructor, s;
 		return o === void 0 || i(s = n(o)[a]) ? t : r(s);
 	};
-})), ze = /* @__PURE__ */ t(((e, t) => {
+})), ze = /* @__PURE__ */ n(((e, t) => {
 	var n = o(), r = Function.prototype, i = r.apply, a = r.call;
 	t.exports = typeof Reflect == "object" && Reflect.apply || (n ? a.bind(i) : function() {
 		return a.apply(i, arguments);
 	});
-})), Be = /* @__PURE__ */ t(((e, t) => {
+})), Be = /* @__PURE__ */ n(((e, t) => {
 	var n = d(), r = u();
 	t.exports = function(e) {
 		if (n(e) === "Function") return r(e);
 	};
-})), Ve = /* @__PURE__ */ t(((e, t) => {
+})), Ve = /* @__PURE__ */ n(((e, t) => {
 	var n = Be(), r = E(), i = o(), a = n(n.bind);
 	t.exports = function(e, t) {
 		return r(e), t === void 0 ? e : i ? a(e, t) : function() {
 			return e.apply(t, arguments);
 		};
 	};
-})), He = /* @__PURE__ */ t(((e, t) => {
+})), He = /* @__PURE__ */ n(((e, t) => {
 	t.exports = v()("document", "documentElement");
-})), Ue = /* @__PURE__ */ t(((e, t) => {
+})), Ue = /* @__PURE__ */ n(((e, t) => {
 	t.exports = u()([].slice);
-})), We = /* @__PURE__ */ t(((e, t) => {
+})), We = /* @__PURE__ */ n(((e, t) => {
 	var n = TypeError;
 	t.exports = function(e, t) {
 		if (e < t) throw new n("Not enough arguments");
 		return e;
 	};
-})), Ge = /* @__PURE__ */ t(((e, t) => {
+})), Ge = /* @__PURE__ */ n(((e, t) => {
 	var n = b();
 	t.exports = /ipad|iphone|ipod/i.test(n) && /applewebkit/i.test(n);
-})), Ke = /* @__PURE__ */ t(((e, t) => {
+})), Ke = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), a = ze(), o = Ve(), s = g(), c = P(), l = i(), u = He(), d = Ue(), f = z(), p = We(), m = Ge(), h = Te(), _ = n.setImmediate, v = n.clearImmediate, y = n.process, b = n.Dispatch, x = n.Function, S = n.MessageChannel, C = n.String, w = 0, T = {}, E = "onreadystatechange", D, O, k, A;
 	l(function() {
 		D = n.location;
@@ -653,7 +653,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 	}, F = function(e) {
 		n.postMessage(C(e), D.protocol + "//" + D.host);
 	};
-	_ && v || (_ = function(e) {
+	(!_ || !v) && (_ = function(e) {
 		p(arguments.length, 1);
 		var t = s(e) ? e : x(e), n = d(arguments, 1);
 		return T[++w] = function() {
@@ -675,14 +675,14 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		set: _,
 		clear: v
 	};
-})), qe = /* @__PURE__ */ t(((e, t) => {
+})), qe = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = a(), o = Object.getOwnPropertyDescriptor;
 	t.exports = function(e) {
 		if (!i) return n[e];
 		var t = o(n, e);
 		return t && t.value;
 	};
-})), Je = /* @__PURE__ */ t(((e, t) => {
+})), Je = /* @__PURE__ */ n(((e, t) => {
 	var n = function() {
 		this.head = null, this.tail = null;
 	};
@@ -699,13 +699,13 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			if (e) return (this.head = e.next) === null && (this.tail = null), e.item;
 		}
 	}, t.exports = n;
-})), Ye = /* @__PURE__ */ t(((e, t) => {
+})), Ye = /* @__PURE__ */ n(((e, t) => {
 	var n = b();
 	t.exports = /ipad|iphone|ipod/i.test(n) && typeof Pebble < "u";
-})), Xe = /* @__PURE__ */ t(((e, t) => {
+})), Xe = /* @__PURE__ */ n(((e, t) => {
 	var n = b();
 	t.exports = /web0s(?!.*chrome)/i.test(n);
-})), Ze = /* @__PURE__ */ t(((e, t) => {
+})), Ze = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = qe(), a = Ve(), o = Ke().set, s = Je(), c = Ge(), l = Ye(), u = Xe(), d = Te(), f = n.MutationObserver || n.WebKitMutationObserver, p = n.document, m = n.process, h = n.Promise, g = i("queueMicrotask"), _, v, y, b, x;
 	if (!g) {
 		var S = new s(), C = function() {
@@ -730,13 +730,13 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		};
 	}
 	t.exports = g;
-})), Qe = /* @__PURE__ */ t(((e, t) => {
+})), Qe = /* @__PURE__ */ n(((e, t) => {
 	t.exports = function(e, t) {
 		try {
 			arguments.length === 1 ? console.error(e) : console.error(e, t);
 		} catch {}
 	};
-})), $e = /* @__PURE__ */ t(((e, t) => {
+})), $e = /* @__PURE__ */ n(((e, t) => {
 	t.exports = function(e) {
 		try {
 			return {
@@ -750,9 +750,9 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 			};
 		}
 	};
-})), et = /* @__PURE__ */ t(((e, t) => {
+})), et = /* @__PURE__ */ n(((e, t) => {
 	t.exports = r().Promise;
-})), tt = /* @__PURE__ */ t(((e, t) => {
+})), tt = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), i = et(), a = g(), o = Ce(), s = oe(), c = I(), l = we(), u = k(), d = x(), f = i && i.prototype, p = c("species"), m = !1, h = a(n.PromiseRejectionEvent);
 	t.exports = {
 		CONSTRUCTOR: o("Promise", function() {
@@ -771,7 +771,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		REJECTION_EVENT: h,
 		SUBCLASSING: m
 	};
-})), nt = /* @__PURE__ */ t(((e, t) => {
+})), nt = /* @__PURE__ */ n(((e, t) => {
 	var n = E(), r = TypeError, i = function(e) {
 		var t, i;
 		this.promise = new e(function(e, n) {
@@ -782,7 +782,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 	t.exports.f = function(e) {
 		return new i(e);
 	};
-})), rt = /* @__PURE__ */ t((() => {
+})), rt = /* @__PURE__ */ n((() => {
 	var e = U(), t = k(), n = Te(), i = r(), a = Ee(), o = s(), c = fe(), l = Ae(), u = je(), d = Ne(), f = E(), p = g(), m = _(), h = W(), v = Re(), y = Ke().set, b = Ze(), x = Qe(), S = $e(), C = Je(), w = ue(), T = et(), D = tt(), O = nt(), A = "Promise", j = D.CONSTRUCTOR, M = D.REJECTION_EVENT, N = D.SUBCLASSING, P = w.getterFor(A), F = w.set, I = T && T.prototype, L = T, R = I, z = i.TypeError, ee = i.document, te = i.process, ne = O.f, B = ne, re = !!(ee && ee.createEvent && i.dispatchEvent), ie = "unhandledrejection", ae = "rejectionhandled", oe = 0, se = 1, ce = 2, le = 1, de = 2, pe, me, he, V, ge = function(e) {
 		var t;
 		return m(e) && p(t = e.then) ? t : !1;
@@ -864,7 +864,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		});
 	}, pe.prototype = c(R, "then", function(e, t) {
 		var r = P(this), i = ne(v(this, L));
-		return r.parent = !0, i.ok = !p(e) || e, i.fail = p(t) && t, i.domain = n ? te.domain : void 0, r.state === oe ? r.reactions.add(i) : b(function() {
+		return r.parent = !0, i.ok = p(e) ? e : !0, i.fail = p(t) && t, i.domain = n ? te.domain : void 0, r.state === oe ? r.reactions.add(i) : b(function() {
 			_e(i, r);
 		}), i.promise;
 	}), me = function() {
@@ -890,26 +890,26 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		wrap: !0,
 		forced: j
 	}, { Promise: L }), he = a.Promise, u(L, A, !1, !0), d(A);
-})), it = /* @__PURE__ */ t(((e, t) => {
+})), it = /* @__PURE__ */ n(((e, t) => {
 	t.exports = {};
-})), at = /* @__PURE__ */ t(((e, t) => {
+})), at = /* @__PURE__ */ n(((e, t) => {
 	var n = I(), r = it(), i = n("iterator"), a = Array.prototype;
 	t.exports = function(e) {
 		return e !== void 0 && (r.Array === e || a[i] === e);
 	};
-})), ot = /* @__PURE__ */ t(((e, t) => {
+})), ot = /* @__PURE__ */ n(((e, t) => {
 	var n = Fe(), r = D(), i = p(), a = it(), o = I()("iterator");
 	t.exports = function(e) {
 		if (!i(e)) return r(e, o) || r(e, "@@iterator") || a[n(e)];
 	};
-})), st = /* @__PURE__ */ t(((e, t) => {
+})), st = /* @__PURE__ */ n(((e, t) => {
 	var n = s(), r = E(), i = B(), a = T(), o = ot(), c = TypeError;
 	t.exports = function(e, t) {
 		var s = arguments.length < 2 ? o(e) : t;
 		if (r(s)) return i(n(s, e));
 		throw new c(a(e) + " is not iterable");
 	};
-})), ct = /* @__PURE__ */ t(((e, t) => {
+})), ct = /* @__PURE__ */ n(((e, t) => {
 	var n = s(), r = B(), i = D();
 	t.exports = function(e, t, a) {
 		var o, s;
@@ -927,7 +927,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		if (s) throw o;
 		return r(o), a;
 	};
-})), lt = /* @__PURE__ */ t(((e, t) => {
+})), lt = /* @__PURE__ */ n(((e, t) => {
 	var n = Ve(), r = s(), i = B(), a = T(), o = at(), c = ge(), l = y(), u = st(), d = ot(), f = ct(), p = TypeError, m = function(e, t) {
 		this.stopped = e, this.result = t;
 	}, h = m.prototype;
@@ -960,7 +960,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		}
 		return new m(!1);
 	};
-})), ut = /* @__PURE__ */ t(((e, t) => {
+})), ut = /* @__PURE__ */ n(((e, t) => {
 	var n = I()("iterator"), r = !1;
 	try {
 		var i = 0, a = {
@@ -994,12 +994,12 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		} catch {}
 		return i;
 	};
-})), dt = /* @__PURE__ */ t(((e, t) => {
+})), dt = /* @__PURE__ */ n(((e, t) => {
 	var n = et(), r = ut();
 	t.exports = tt().CONSTRUCTOR || !r(function(e) {
 		n.all(e).then(void 0, function() {});
 	});
-})), ft = /* @__PURE__ */ t((() => {
+})), ft = /* @__PURE__ */ n((() => {
 	var e = U(), t = s(), n = E(), r = nt(), i = $e(), a = lt();
 	e({
 		target: "Promise",
@@ -1017,7 +1017,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		});
 		return u.error && l(u.value), s.promise;
 	} });
-})), pt = /* @__PURE__ */ t((() => {
+})), pt = /* @__PURE__ */ n((() => {
 	var e = U(), t = k(), n = tt().CONSTRUCTOR, r = et(), i = v(), a = g(), o = fe(), s = r && r.prototype;
 	if (e({
 		target: "Promise",
@@ -1030,7 +1030,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		var c = i("Promise").prototype.catch;
 		s.catch !== c && o(s, "catch", c, { unsafe: !0 });
 	}
-})), mt = /* @__PURE__ */ t((() => {
+})), mt = /* @__PURE__ */ n((() => {
 	var e = U(), t = s(), n = E(), r = nt(), i = $e(), a = lt();
 	e({
 		target: "Promise",
@@ -1045,7 +1045,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		});
 		return l.error && c(l.value), s.promise;
 	} });
-})), ht = /* @__PURE__ */ t((() => {
+})), ht = /* @__PURE__ */ n((() => {
 	var e = U(), t = nt(), n = tt().CONSTRUCTOR;
 	e({
 		target: "Promise",
@@ -1055,14 +1055,14 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		var n = t.f(this), r = n.reject;
 		return r(e), n.promise;
 	} });
-})), gt = /* @__PURE__ */ t(((e, t) => {
+})), gt = /* @__PURE__ */ n(((e, t) => {
 	var n = B(), r = _(), i = nt();
 	t.exports = function(e, t) {
 		if (n(e), r(t) && t.constructor === e) return t;
 		var a = i.f(e), o = a.resolve;
 		return o(t), a.promise;
 	};
-})), _t = /* @__PURE__ */ t((() => {
+})), _t = /* @__PURE__ */ n((() => {
 	var e = U(), t = v(), n = k(), r = et(), i = tt().CONSTRUCTOR, a = gt(), o = t("Promise"), s = n && !i;
 	e({
 		target: "Promise",
@@ -1072,7 +1072,7 @@ var r = /* @__PURE__ */ t(((e, t, n) => {
 		return a(s && this === o ? r : this, e);
 	} });
 }));
-(/* @__PURE__ */ t((() => {
+(/* @__PURE__ */ n((() => {
 	rt(), ft(), pt(), mt(), ht(), _t();
 })))();
 function vt(e, t, n, r, i, a, o) {
@@ -1099,20 +1099,21 @@ function yt(e) {
 		});
 	};
 }
-// node_modules/core-js/internals/to-string.js
-var bt = /* @__PURE__ */ t(((e, t) => {
+//#endregion
+//#region node_modules/core-js/internals/to-string.js
+var bt = /* @__PURE__ */ n(((e, t) => {
 	var n = Fe(), r = String;
 	t.exports = function(e) {
 		if (n(e) === "Symbol") throw TypeError("Cannot convert a Symbol value to a string");
 		return r(e);
 	};
-})), xt = /* @__PURE__ */ t(((e, t) => {
+})), xt = /* @__PURE__ */ n(((e, t) => {
 	var n = B();
 	t.exports = function() {
 		var e = n(this), t = "";
 		return e.hasIndices && (t += "d"), e.global && (t += "g"), e.ignoreCase && (t += "i"), e.multiline && (t += "m"), e.dotAll && (t += "s"), e.unicode && (t += "u"), e.unicodeSets && (t += "v"), e.sticky && (t += "y"), t;
 	};
-})), St = /* @__PURE__ */ t(((e, t) => {
+})), St = /* @__PURE__ */ n(((e, t) => {
 	var n = i(), a = r().RegExp, o = n(function() {
 		var e = a("a", "y");
 		return e.lastIndex = 2, e.exec("abcd") !== null;
@@ -1127,19 +1128,19 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		MISSED_STICKY: s,
 		UNSUPPORTED_Y: o
 	};
-})), Ct = /* @__PURE__ */ t(((e, t) => {
+})), Ct = /* @__PURE__ */ n(((e, t) => {
 	var n = H(), r = ve();
 	t.exports = Object.keys || function(e) {
 		return n(e, r);
 	};
-})), wt = /* @__PURE__ */ t(((e) => {
+})), wt = /* @__PURE__ */ n(((e) => {
 	var t = a(), n = ne(), r = re(), i = B(), o = h(), s = Ct();
 	e.f = t && !n ? Object.defineProperties : function(e, t) {
 		i(e);
 		for (var n = o(t), a = s(t), c = a.length, l = 0, u; c > l;) r.f(e, u = a[l++], n[u]);
 		return e;
 	};
-})), Tt = /* @__PURE__ */ t(((e, t) => {
+})), Tt = /* @__PURE__ */ n(((e, t) => {
 	var n = B(), r = wt(), i = ve(), a = le(), o = He(), s = z(), c = ce(), l = ">", u = "<", d = "prototype", f = "script", p = c("IE_PROTO"), m = function() {}, h = function(e) {
 		return u + f + l + e + u + "/" + f + l;
 	}, g = function(e) {
@@ -1161,19 +1162,19 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		var i;
 		return e === null ? i = y() : (m[d] = n(e), i = new m(), m[d] = null, i[p] = e), t === void 0 ? i : r.f(i, t);
 	};
-})), Et = /* @__PURE__ */ t(((e, t) => {
+})), Et = /* @__PURE__ */ n(((e, t) => {
 	var n = i(), a = r().RegExp;
 	t.exports = n(function() {
 		var e = a(".", "s");
 		return !(e.dotAll && e.test("\n") && e.flags === "s");
 	});
-})), Dt = /* @__PURE__ */ t(((e, t) => {
+})), Dt = /* @__PURE__ */ n(((e, t) => {
 	var n = i(), a = r().RegExp;
 	t.exports = n(function() {
 		var e = a("(?<a>b)", "g");
 		return e.exec("b").groups.a !== "b" || "b".replace(e, "$<a>c") !== "bc";
 	});
-})), Ot = /* @__PURE__ */ t(((e, t) => {
+})), Ot = /* @__PURE__ */ n(((e, t) => {
 	var n = s(), r = u(), i = bt(), a = xt(), o = St(), c = M(), l = Tt(), d = ue().get, f = Et(), p = Dt(), m = c("native-string-replace", String.prototype.replace), h = RegExp.prototype.exec, g = h, _ = r("".charAt), v = r("".indexOf), y = r("".replace), b = r("".slice), x = (function() {
 		var e = /a/, t = /b*/g;
 		return n(h, e, "a"), n(h, t, "a"), e.lastIndex !== 0 || t.lastIndex !== 0;
@@ -1198,14 +1199,14 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 			for (var e = 1; e < arguments.length - 2; e++) arguments[e] === void 0 && (A[e] = void 0);
 		}), A && f && T(A, f), A;
 	}), t.exports = g;
-})), kt = /* @__PURE__ */ t((() => {
+})), kt = /* @__PURE__ */ n((() => {
 	var e = U(), t = Ot();
 	e({
 		target: "RegExp",
 		proto: !0,
 		forced: /./.exec !== t
 	}, { exec: t });
-})), At = /* @__PURE__ */ t(((e, t) => {
+})), At = /* @__PURE__ */ n(((e, t) => {
 	kt();
 	var n = s(), r = fe(), a = Ot(), o = i(), c = I(), l = ie(), u = c("species"), d = RegExp.prototype;
 	t.exports = function(e, t, i, s) {
@@ -1244,7 +1245,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		}
 		s && l(d[f], "sham", !0);
 	};
-})), jt = /* @__PURE__ */ t(((e, t) => {
+})), jt = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = me(), i = bt(), a = m(), o = n("".charAt), s = n("".charCodeAt), c = n("".slice), l = function(e) {
 		return function(t, n) {
 			var l = i(a(t)), u = r(n), d = l.length, f, p;
@@ -1255,12 +1256,12 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		codeAt: l(!1),
 		charAt: l(!0)
 	};
-})), Mt = /* @__PURE__ */ t(((e, t) => {
+})), Mt = /* @__PURE__ */ n(((e, t) => {
 	var n = jt().charAt;
 	t.exports = function(e, t, r) {
 		return t + (r && n(e, t).length || 1);
 	};
-})), Nt = /* @__PURE__ */ t(((e, t) => {
+})), Nt = /* @__PURE__ */ n(((e, t) => {
 	var n = r(), a = i(), o = n.RegExp;
 	t.exports = { correct: !a(function() {
 		var e = !0;
@@ -1283,14 +1284,14 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		for (var s in e && (a.hasIndices = "d"), a) i(s, a[s]);
 		return Object.getOwnPropertyDescriptor(o.prototype, "flags").get.call(t) !== r || n !== r;
 	}) };
-})), Pt = /* @__PURE__ */ t(((e, t) => {
+})), Pt = /* @__PURE__ */ n(((e, t) => {
 	var n = s(), r = P(), i = y(), a = Nt(), o = xt(), c = RegExp.prototype;
 	t.exports = a.correct ? function(e) {
 		return e.flags;
 	} : function(e) {
 		return !a.correct && i(c, e) && !r(e, "flags") ? n(o, e) : e.flags;
 	};
-})), Ft = /* @__PURE__ */ t(((e, t) => {
+})), Ft = /* @__PURE__ */ n(((e, t) => {
 	var n = s(), r = B(), i = g(), a = d(), o = Ot(), c = TypeError;
 	t.exports = function(e, t) {
 		var s = e.exec;
@@ -1301,7 +1302,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		if (a(e) === "RegExp") return n(o, e, t);
 		throw new c("RegExp#exec called on incompatible receiver");
 	};
-})), It = /* @__PURE__ */ t((() => {
+})), It = /* @__PURE__ */ n((() => {
 	var e = s(), t = u(), n = At(), r = B(), i = _(), a = V(), o = bt(), c = m(), l = D(), d = Mt(), f = Pt(), p = Ft(), h = t("".indexOf);
 	n("match", function(t, n, s) {
 		return [function(n) {
@@ -1321,7 +1322,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 			return g === 0 ? null : m;
 		}];
 	});
-})), Lt = /* @__PURE__ */ t(((e, t) => {
+})), Lt = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = N(), i = Math.floor, a = n("".charAt), o = n("".replace), s = n("".slice), c = /\$([$&'`]|\d{1,2}|<[^>]*>)/g, l = /\$([$&'`]|\d{1,2})/g;
 	t.exports = function(e, t, n, u, d, f) {
 		var p = n + e.length, m = u.length, h = l;
@@ -1347,7 +1348,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 			return c === void 0 ? "" : c;
 		});
 	};
-})), Rt = /* @__PURE__ */ t((() => {
+})), Rt = /* @__PURE__ */ n((() => {
 	var e = ze(), t = s(), n = u(), r = At(), a = i(), o = B(), c = g(), l = _(), d = me(), f = V(), p = bt(), h = m(), v = Mt(), y = D(), b = Lt(), x = Pt(), S = Ft(), C = I()("replace"), w = Math.max, T = Math.min, E = n([].concat), O = n([].push), k = n("".indexOf), A = n("".slice), j = function(e) {
 		return e === void 0 ? e : String(e);
 	}, M = (function() {
@@ -1390,19 +1391,19 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 			return e.groups = { a: "7" }, e;
 		}, "".replace(e, "$<a>") !== "7";
 	}) || !M || N);
-})), zt = /* @__PURE__ */ t(((e, t) => {
+})), zt = /* @__PURE__ */ n(((e, t) => {
 	var n = _(), r = d(), i = I()("match");
 	t.exports = function(e) {
 		var t;
 		return n(e) && ((t = e[i]) === void 0 ? r(e) === "RegExp" : !!t);
 	};
-})), Bt = /* @__PURE__ */ t(((e, t) => {
+})), Bt = /* @__PURE__ */ n(((e, t) => {
 	var n = zt(), r = TypeError;
 	t.exports = function(e) {
 		if (n(e)) throw new r("The method doesn't accept regular expressions");
 		return e;
 	};
-})), Vt = /* @__PURE__ */ t(((e, t) => {
+})), Vt = /* @__PURE__ */ n(((e, t) => {
 	var n = I()("match");
 	t.exports = function(e) {
 		var t = /./;
@@ -1415,7 +1416,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		}
 		return !1;
 	};
-})), Ht = /* @__PURE__ */ t((() => {
+})), Ht = /* @__PURE__ */ n((() => {
 	var e = U(), t = Be(), n = te().f, r = V(), i = bt(), a = Bt(), o = m(), s = Vt(), c = k(), l = t("".slice), u = Math.min, d = s("startsWith");
 	e({
 		target: "String",
@@ -1430,7 +1431,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		var n = i(e), s = r(u(arguments.length > 1 ? arguments[1] : void 0, t.length));
 		return l(t, s, s + n.length) === n;
 	} });
-})), Ut = /* @__PURE__ */ t(((e, t) => {
+})), Ut = /* @__PURE__ */ n(((e, t) => {
 	var n = I(), r = Tt(), i = re().f, a = n("unscopables"), o = Array.prototype;
 	o[a] === void 0 && i(o, a, {
 		configurable: !0,
@@ -1438,12 +1439,12 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 	}), t.exports = function(e) {
 		o[a][e] = !0;
 	};
-})), Wt = /* @__PURE__ */ t(((e, t) => {
+})), Wt = /* @__PURE__ */ n(((e, t) => {
 	t.exports = !i()(function() {
 		function e() {}
 		return e.prototype.constructor = null, Object.getPrototypeOf(new e()) !== e.prototype;
 	});
-})), Gt = /* @__PURE__ */ t(((e, t) => {
+})), Gt = /* @__PURE__ */ n(((e, t) => {
 	var n = P(), r = g(), i = N(), a = ce(), o = Wt(), s = a("IE_PROTO"), c = Object, l = c.prototype;
 	t.exports = o ? c.getPrototypeOf : function(e) {
 		var t = i(e);
@@ -1451,7 +1452,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		var a = t.constructor;
 		return r(a) && t instanceof a ? a.prototype : t instanceof c ? l : null;
 	};
-})), Kt = /* @__PURE__ */ t(((e, t) => {
+})), Kt = /* @__PURE__ */ n(((e, t) => {
 	var n = i(), r = g(), a = _(), o = Tt(), s = Gt(), c = fe(), l = I(), u = k(), d = l("iterator"), f = !1, p, m, h;
 	[].keys && (h = [].keys(), "next" in h ? (m = s(s(h)), m !== Object.prototype && (p = m)) : f = !0), !a(p) || n(function() {
 		var e = {};
@@ -1462,7 +1463,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		IteratorPrototype: p,
 		BUGGY_SAFARI_ITERATORS: f
 	};
-})), qt = /* @__PURE__ */ t(((e, t) => {
+})), qt = /* @__PURE__ */ n(((e, t) => {
 	var n = Kt().IteratorPrototype, r = Tt(), i = l(), a = je(), o = it(), s = function() {
 		return this;
 	};
@@ -1470,7 +1471,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		var u = t + " Iterator";
 		return e.prototype = r(n, { next: i(+!l, c) }), a(e, u, !1, !0), o[u] = s, e;
 	};
-})), Jt = /* @__PURE__ */ t(((e, t) => {
+})), Jt = /* @__PURE__ */ n(((e, t) => {
 	var n = U(), r = s(), i = k(), a = ae(), o = g(), c = qt(), l = Gt(), u = Ae(), d = je(), f = ie(), p = fe(), m = I(), h = it(), _ = Kt(), v = a.PROPER, y = a.CONFIGURABLE, b = _.IteratorPrototype, x = _.BUGGY_SAFARI_ITERATORS, S = m("iterator"), C = "keys", w = "values", T = "entries", E = function() {
 		return this;
 	};
@@ -1496,28 +1497,26 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		}, O = t + " Iterator", k = !1, A = e.prototype, j = A[S] || A["@@iterator"] || m && A[m], M = !x && j || D(m), N = t === "Array" && A.entries || j, P, F, I;
 		if (N && (P = l(N.call(new e())), P !== Object.prototype && P.next && (!i && l(P) !== b && (u ? u(P, b) : o(P[S]) || p(P, S, E)), d(P, O, !0, !0), i && (h[O] = E))), v && m === w && j && j.name !== w && (!i && y ? f(A, "name", w) : (k = !0, M = function() {
 			return r(j, this);
-		})), m) {
-			if (F = {
-				values: D(w),
-				keys: g ? M : D(C),
-				entries: D(T)
-			}, _) for (I in F) (x || k || !(I in A)) && p(A, I, F[I]);
-			else n({
-				target: t,
-				proto: !0,
-				forced: x || k
-			}, F);
-		}
+		})), m) if (F = {
+			values: D(w),
+			keys: g ? M : D(C),
+			entries: D(T)
+		}, _) for (I in F) (x || k || !(I in A)) && p(A, I, F[I]);
+		else n({
+			target: t,
+			proto: !0,
+			forced: x || k
+		}, F);
 		return (!i || _) && A[S] !== M && p(A, S, M, { name: m }), h[t] = M, F;
 	};
-})), Yt = /* @__PURE__ */ t(((e, t) => {
+})), Yt = /* @__PURE__ */ n(((e, t) => {
 	t.exports = function(e, t) {
 		return {
 			value: e,
 			done: t
 		};
 	};
-})), Xt = /* @__PURE__ */ t(((e, t) => {
+})), Xt = /* @__PURE__ */ n(((e, t) => {
 	var n = h(), r = Ut(), i = it(), o = ue(), s = re().f, c = Jt(), l = Yt(), u = k(), d = a(), f = "Array Iterator", p = o.set, m = o.getterFor(f);
 	t.exports = c(Array, "Array", function(e, t) {
 		p(this, {
@@ -1539,7 +1538,7 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 	if (r("keys"), r("values"), r("entries"), !u && d && g.name !== "values") try {
 		s(g, "name", { value: "values" });
 	} catch {}
-})), Zt = /* @__PURE__ */ t(((e, t) => {
+})), Zt = /* @__PURE__ */ n(((e, t) => {
 	t.exports = {
 		CSSRuleList: 0,
 		CSSStyleDeclaration: 0,
@@ -1573,10 +1572,10 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 		TextTrackList: 0,
 		TouchList: 0
 	};
-})), Qt = /* @__PURE__ */ t(((e, t) => {
+})), Qt = /* @__PURE__ */ n(((e, t) => {
 	var n = z()("span").classList, r = n && n.constructor && n.constructor.prototype;
 	t.exports = r === Object.prototype ? void 0 : r;
-})), $t = /* @__PURE__ */ t((() => {
+})), $t = /* @__PURE__ */ n((() => {
 	var e = r(), t = Zt(), n = Qt(), i = Xt(), a = ie(), o = je(), s = I()("iterator"), c = i.values, l = function(e, n) {
 		if (e) {
 			if (e[s] !== c) try {
@@ -1597,22 +1596,24 @@ var bt = /* @__PURE__ */ t(((e, t) => {
 	l(n, "DOMTokenList");
 }));
 It(), Rt(), Ht(), Xt(), $t();
-function en(e, t) {
-	if (n(e) != "object" || !e) return e;
-	var r = e[Symbol.toPrimitive];
+function en(t, n) {
+	if (e(t) != "object" || !t) return t;
+	var r = t[Symbol.toPrimitive];
 	if (r !== void 0) {
-		var i = r.call(e, t || "default");
-		if (n(i) != "object") return i;
+		var i = r.call(t, n || "default");
+		if (e(i) != "object") return i;
 		throw TypeError("@@toPrimitive must return a primitive value.");
 	}
-	return (t === "string" ? String : Number)(e);
+	return (n === "string" ? String : Number)(t);
 }
-// node_modules/@babel/runtime/helpers/esm/toPropertyKey.js
-function tn(e) {
-	var t = en(e, "string");
-	return n(t) == "symbol" ? t : t + "";
+//#endregion
+//#region node_modules/@babel/runtime/helpers/esm/toPropertyKey.js
+function tn(t) {
+	var n = en(t, "string");
+	return e(n) == "symbol" ? n : n + "";
 }
-// node_modules/@babel/runtime/helpers/esm/defineProperty.js
+//#endregion
+//#region node_modules/@babel/runtime/helpers/esm/defineProperty.js
 function nn(e, t, n) {
 	return (t = tn(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
@@ -1621,8 +1622,9 @@ function nn(e, t, n) {
 		writable: !0
 	}) : e[t] = n, e;
 }
-// node_modules/core-js/internals/array-reduce.js
-var rn = /* @__PURE__ */ t(((e, t) => {
+//#endregion
+//#region node_modules/core-js/internals/array-reduce.js
+var rn = /* @__PURE__ */ n(((e, t) => {
 	var n = E(), r = N(), i = f(), a = ge(), o = TypeError, s = "Reduce of empty array with no initial value", c = function(e) {
 		return function(t, c, l, u) {
 			var d = r(t), f = i(d), p = a(d);
@@ -1643,7 +1645,7 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 		left: c(!1),
 		right: c(!0)
 	};
-})), an = /* @__PURE__ */ t(((e, t) => {
+})), an = /* @__PURE__ */ n(((e, t) => {
 	var n = i();
 	t.exports = function(e, t) {
 		var r = [][e];
@@ -1653,7 +1655,7 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 			}, 1);
 		});
 	};
-})), on = /* @__PURE__ */ t((() => {
+})), on = /* @__PURE__ */ n((() => {
 	var e = U(), t = rn().left, n = an(), r = x();
 	e({
 		target: "Array",
@@ -1663,7 +1665,7 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 		var n = arguments.length;
 		return t(this, e, n, n > 1 ? arguments[1] : void 0);
 	} });
-})), sn = /* @__PURE__ */ t((() => {
+})), sn = /* @__PURE__ */ n((() => {
 	var e = U(), t = Be(), n = te().f, r = V(), i = bt(), a = Bt(), o = m(), s = Vt(), c = k(), l = t("".slice), u = Math.min, d = s("endsWith");
 	e({
 		target: "String",
@@ -1678,7 +1680,7 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 		var n = i(e), s = arguments.length > 1 ? arguments[1] : void 0, c = t.length, d = s === void 0 ? c : u(r(s), c);
 		return l(t, d - n.length, d) === n;
 	} });
-})), cn = /* @__PURE__ */ t((() => {
+})), cn = /* @__PURE__ */ n((() => {
 	var e = s(), t = u(), n = At(), r = B(), a = _(), o = m(), c = Re(), l = Mt(), d = V(), f = bt(), p = D(), h = Pt(), g = Ft(), v = St(), y = i(), b = v.UNSUPPORTED_Y, x = 4294967295, S = Math.min, C = t([].push), w = t("".slice), T = t("".indexOf), E = !y(function() {
 		var e = /(?:)/, t = e.exec;
 		e.exec = function() {
@@ -1718,7 +1720,7 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 			return C(k, w(o, E)), k;
 		}];
 	}, O || !E, b);
-})), ln = /* @__PURE__ */ t(((e, t, n) => {
+})), ln = /* @__PURE__ */ n(((e, t) => {
 	(function() {
 		var e, n, r, i, a, o;
 		typeof performance < "u" && performance !== null && performance.now ? t.exports = function() {
@@ -1733,8 +1735,8 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 		}, r = Date.now()) : (t.exports = function() {
 			return (/* @__PURE__ */ new Date()).getTime() - r;
 		}, r = (/* @__PURE__ */ new Date()).getTime());
-	}).call(n);
-})), un = /* @__PURE__ */ t(((e, t) => {
+	}).call(e);
+})), un = /* @__PURE__ */ n(((e, t) => {
 	for (var n = ln(), r = typeof window > "u" ? global : window, i = ["moz", "webkit"], a = "AnimationFrame", o = r["request" + a], s = r["cancel" + a] || r["cancelRequest" + a], c = 0; !o && c < i.length; c++) o = r[i[c] + "Request" + a], s = r[i[c] + "Cancel" + a] || r[i[c] + "CancelRequest" + a];
 	if (!o || !s) {
 		var l = 0, u = 0, d = [], f = 1e3 / 60;
@@ -1769,9 +1771,9 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 	}, t.exports.polyfill = function(e) {
 		e ||= r, e.requestAnimationFrame = o, e.cancelAnimationFrame = s;
 	};
-})), dn = /* @__PURE__ */ t(((e, t) => {
+})), dn = /* @__PURE__ */ n(((e, t) => {
 	t.exports = "	\n\v\f\r \xA0              　\u2028\u2029﻿";
-})), fn = /* @__PURE__ */ t(((e, t) => {
+})), fn = /* @__PURE__ */ n(((e, t) => {
 	var n = u(), r = m(), i = bt(), a = dn(), o = n("".replace), s = RegExp("^[" + a + "]+"), c = RegExp("(^|[^" + a + "])[" + a + "]+$"), l = function(e) {
 		return function(t) {
 			var n = i(r(t));
@@ -1783,14 +1785,14 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 		end: l(2),
 		trim: l(3)
 	};
-})), pn = /* @__PURE__ */ t(((e, t) => {
+})), pn = /* @__PURE__ */ n(((e, t) => {
 	var n = ae().PROPER, r = i(), a = dn(), o = "​᠎";
 	t.exports = function(e) {
 		return r(function() {
 			return !!a[e]() || o[e]() !== o || n && a[e].name !== e;
 		});
 	};
-})), mn = /* @__PURE__ */ t((() => {
+})), mn = /* @__PURE__ */ n((() => {
 	var e = U(), t = fn().trim;
 	e({
 		target: "String",
@@ -1799,7 +1801,7 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 	}, { trim: function() {
 		return t(this);
 	} });
-})), hn = /* @__PURE__ */ t(((e, t) => {
+})), hn = /* @__PURE__ */ n(((e, t) => {
 	t.exports = function(e) {
 		this.ok = !1, this.alpha = 1, e.charAt(0) == "#" && (e = e.substr(1, 6)), e = e.replace(/ /g, ""), e = e.toLowerCase();
 		var t = {
@@ -2023,7 +2025,7 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 			return s;
 		};
 	};
-})), gn = /* @__PURE__ */ t((() => {
+})), gn = /* @__PURE__ */ n((() => {
 	var e = U(), t = Be(), n = _e().indexOf, r = an(), i = t([].indexOf), a = !!i && 1 / i([1], 1, -0) < 0;
 	e({
 		target: "Array",
@@ -2033,7 +2035,7 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 		var t = arguments.length > 1 ? arguments[1] : void 0;
 		return a ? i(this, e, t) || 0 : n(this, e, t);
 	} });
-})), _n = /* @__PURE__ */ t((() => {
+})), _n = /* @__PURE__ */ n((() => {
 	var e = U(), t = u(), n = Bt(), r = m(), i = bt(), a = Vt(), o = t("".indexOf);
 	e({
 		target: "String",
@@ -2042,12 +2044,12 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 	}, { includes: function(e) {
 		return !!~o(i(r(this)), i(n(e)), arguments.length > 1 ? arguments[1] : void 0);
 	} });
-})), vn = /* @__PURE__ */ t(((e, t) => {
+})), vn = /* @__PURE__ */ n(((e, t) => {
 	var n = d();
 	t.exports = Array.isArray || function(e) {
 		return n(e) === "Array";
 	};
-})), yn = /* @__PURE__ */ t((() => {
+})), yn = /* @__PURE__ */ n((() => {
 	var e = U(), t = u(), n = vn(), r = t([].reverse), i = [1, 2];
 	e({
 		target: "Array",
@@ -2058,9 +2060,9 @@ var rn = /* @__PURE__ */ t(((e, t) => {
 	} });
 }));
 on(), sn(), cn();
-var bn = /* @__PURE__ */ e(un(), 1);
+var bn = /* @__PURE__ */ t(un(), 1);
 mn();
-var xn = /* @__PURE__ */ e(hn(), 1);
+var xn = /* @__PURE__ */ t(hn(), 1);
 gn(), _n(), yn();
 var Sn = function(e, t) {
 	return (Sn = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, t) {
@@ -2184,12 +2186,10 @@ function Pn(e, t, n, r, i) {
 			}
 			i.type & K.HORIZ_LINE_TO && t !== 0 && (i.type = K.LINE_TO, i.y = i.relative ? 0 : c), i.type & K.VERT_LINE_TO && n !== 0 && (i.type = K.LINE_TO, i.x = i.relative ? 0 : s), i.x !== void 0 && (i.x = i.x * e + m * n + (f ? 0 : a)), i.y !== void 0 && (i.y = p * t + i.y * r + (f ? 0 : o)), i.x1 !== void 0 && (i.x1 = i.x1 * e + i.y1 * n + (f ? 0 : a)), i.y1 !== void 0 && (i.y1 = u * t + i.y1 * r + (f ? 0 : o)), i.x2 !== void 0 && (i.x2 = i.x2 * e + i.y2 * n + (f ? 0 : a)), i.y2 !== void 0 && (i.y2 = d * t + i.y2 * r + (f ? 0 : o));
 			var g = e * r - t * n;
-			if (i.xRot !== void 0 && (e !== 1 || t !== 0 || n !== 0 || r !== 1)) {
-				if (g === 0) delete i.rX, delete i.rY, delete i.xRot, delete i.lArcFlag, delete i.sweepFlag, i.type = K.LINE_TO;
-				else {
-					var _ = i.xRot * Math.PI / 180, v = Math.sin(_), y = Math.cos(_), b = 1 / h(i.rX), x = 1 / h(i.rY), S = h(y) * b + h(v) * x, C = 2 * v * y * (b - x), w = h(v) * b + h(y) * x, T = S * r * r - C * t * r + w * t * t, E = C * (e * r + t * n) - 2 * (S * n * r + w * e * t), D = S * n * n - C * e * n + w * e * e, O = (Math.atan2(E, T - D) + Math.PI) % Math.PI / 2, k = Math.sin(O), A = Math.cos(O);
-					i.rX = Math.abs(g) / Math.sqrt(T * h(A) + E * k * A + D * h(k)), i.rY = Math.abs(g) / Math.sqrt(T * h(k) - E * k * A + D * h(A)), i.xRot = 180 * O / Math.PI;
-				}
+			if (i.xRot !== void 0 && (e !== 1 || t !== 0 || n !== 0 || r !== 1)) if (g === 0) delete i.rX, delete i.rY, delete i.xRot, delete i.lArcFlag, delete i.sweepFlag, i.type = K.LINE_TO;
+			else {
+				var _ = i.xRot * Math.PI / 180, v = Math.sin(_), y = Math.cos(_), b = 1 / h(i.rX), x = 1 / h(i.rY), S = h(y) * b + h(v) * x, C = 2 * v * y * (b - x), w = h(v) * b + h(y) * x, T = S * r * r - C * t * r + w * t * t, E = C * (e * r + t * n) - 2 * (S * n * r + w * e * t), D = S * n * n - C * e * n + w * e * e, O = (Math.atan2(E, T - D) + Math.PI) % Math.PI / 2, k = Math.sin(O), A = Math.cos(O);
+				i.rX = Math.abs(g) / Math.sqrt(T * h(A) + E * k * A + D * h(k)), i.rY = Math.abs(g) / Math.sqrt(T * h(k) - E * k * A + D * h(A)), i.xRot = 180 * O / Math.PI;
 			}
 			return i.sweepFlag !== void 0 && 0 > g && (i.sweepFlag = +!i.sweepFlag), i;
 		}));
@@ -2301,7 +2301,7 @@ function Pn(e, t, n, r, i) {
 			}
 			return t;
 		}));
-		return c.minX = 1 / 0, c.maxX = -1 / 0, c.minY = 1 / 0, c.maxY = -1 / 0, c;
+		return c.minX = Infinity, c.maxX = -Infinity, c.minY = Infinity, c.maxY = -Infinity, c;
 	};
 })(G ||= {});
 var Fn, In = function() {
@@ -2360,94 +2360,87 @@ var Fn, In = function() {
 			t.push(e), n.curArgs.length = 0, n.canParseCommandOrComma = !0;
 		}, i = 0; i < e.length; i++) {
 			var a = e[i], o = !(this.curCommandType !== K.ARC || this.curArgs.length !== 3 && this.curArgs.length !== 4 || this.curNumber.length !== 1 || this.curNumber !== "0" && this.curNumber !== "1"), s = Rn(a) && (this.curNumber === "0" && a === "0" || o);
-			if (!Rn(a) || s) {
-				if (a !== "e" && a !== "E") {
-					if (a !== "-" && a !== "+" || !this.curNumberHasExp || this.curNumberHasExpDigits) {
-						if (a !== "." || this.curNumberHasExp || this.curNumberHasDecimal || o) {
-							if (this.curNumber && this.curCommandType !== -1) {
-								var c = Number(this.curNumber);
-								if (isNaN(c)) throw SyntaxError("Invalid number ending at " + i);
-								if (this.curCommandType === K.ARC) {
-									if (this.curArgs.length === 0 || this.curArgs.length === 1) {
-										if (0 > c) throw SyntaxError("Expected positive number, got \"" + c + "\" at index \"" + i + "\"");
-									} else if ((this.curArgs.length === 3 || this.curArgs.length === 4) && this.curNumber !== "0" && this.curNumber !== "1") throw SyntaxError("Expected a flag, got \"" + this.curNumber + "\" at index \"" + i + "\"");
-								}
-								this.curArgs.push(c), this.curArgs.length === Bn[this.curCommandType] && (K.HORIZ_LINE_TO === this.curCommandType ? r({
-									type: K.HORIZ_LINE_TO,
-									relative: this.curCommandRelative,
-									x: c
-								}) : K.VERT_LINE_TO === this.curCommandType ? r({
-									type: K.VERT_LINE_TO,
-									relative: this.curCommandRelative,
-									y: c
-								}) : this.curCommandType === K.MOVE_TO || this.curCommandType === K.LINE_TO || this.curCommandType === K.SMOOTH_QUAD_TO ? (r({
-									type: this.curCommandType,
-									relative: this.curCommandRelative,
-									x: this.curArgs[0],
-									y: this.curArgs[1]
-								}), K.MOVE_TO === this.curCommandType && (this.curCommandType = K.LINE_TO)) : this.curCommandType === K.CURVE_TO ? r({
-									type: K.CURVE_TO,
-									relative: this.curCommandRelative,
-									x1: this.curArgs[0],
-									y1: this.curArgs[1],
-									x2: this.curArgs[2],
-									y2: this.curArgs[3],
-									x: this.curArgs[4],
-									y: this.curArgs[5]
-								}) : this.curCommandType === K.SMOOTH_CURVE_TO ? r({
-									type: K.SMOOTH_CURVE_TO,
-									relative: this.curCommandRelative,
-									x2: this.curArgs[0],
-									y2: this.curArgs[1],
-									x: this.curArgs[2],
-									y: this.curArgs[3]
-								}) : this.curCommandType === K.QUAD_TO ? r({
-									type: K.QUAD_TO,
-									relative: this.curCommandRelative,
-									x1: this.curArgs[0],
-									y1: this.curArgs[1],
-									x: this.curArgs[2],
-									y: this.curArgs[3]
-								}) : this.curCommandType === K.ARC && r({
-									type: K.ARC,
-									relative: this.curCommandRelative,
-									rX: this.curArgs[0],
-									rY: this.curArgs[1],
-									xRot: this.curArgs[2],
-									lArcFlag: this.curArgs[3],
-									sweepFlag: this.curArgs[4],
-									x: this.curArgs[5],
-									y: this.curArgs[6]
-								})), this.curNumber = "", this.curNumberHasExpDigits = !1, this.curNumberHasExp = !1, this.curNumberHasDecimal = !1, this.canParseCommandOrComma = !0;
-							}
-							if (!Ln(a)) {
-								if (a === "," && this.canParseCommandOrComma) this.canParseCommandOrComma = !1;
-								else if (a !== "+" && a !== "-" && a !== ".") {
-									if (s) this.curNumber = a, this.curNumberHasDecimal = !1;
-									else {
-										if (this.curArgs.length !== 0) throw SyntaxError("Unterminated command at index " + i + ".");
-										if (!this.canParseCommandOrComma) throw SyntaxError("Unexpected character \"" + a + "\" at index " + i + ". Command cannot follow comma");
-										if (this.canParseCommandOrComma = !1, a !== "z" && a !== "Z") {
-											if (a === "h" || a === "H") this.curCommandType = K.HORIZ_LINE_TO, this.curCommandRelative = a === "h";
-											else if (a === "v" || a === "V") this.curCommandType = K.VERT_LINE_TO, this.curCommandRelative = a === "v";
-											else if (a === "m" || a === "M") this.curCommandType = K.MOVE_TO, this.curCommandRelative = a === "m";
-											else if (a === "l" || a === "L") this.curCommandType = K.LINE_TO, this.curCommandRelative = a === "l";
-											else if (a === "c" || a === "C") this.curCommandType = K.CURVE_TO, this.curCommandRelative = a === "c";
-											else if (a === "s" || a === "S") this.curCommandType = K.SMOOTH_CURVE_TO, this.curCommandRelative = a === "s";
-											else if (a === "q" || a === "Q") this.curCommandType = K.QUAD_TO, this.curCommandRelative = a === "q";
-											else if (a === "t" || a === "T") this.curCommandType = K.SMOOTH_QUAD_TO, this.curCommandRelative = a === "t";
-											else {
-												if (a !== "a" && a !== "A") throw SyntaxError("Unexpected character \"" + a + "\" at index " + i + ".");
-												this.curCommandType = K.ARC, this.curCommandRelative = a === "a";
-											}
-										} else t.push({ type: K.CLOSE_PATH }), this.canParseCommandOrComma = !0, this.curCommandType = -1;
-									}
-								} else this.curNumber = a, this.curNumberHasDecimal = a === ".";
-							}
-						} else this.curNumber += a, this.curNumberHasDecimal = !0;
-					} else this.curNumber += a;
-				} else this.curNumber += a, this.curNumberHasExp = !0;
-			} else this.curNumber += a, this.curNumberHasExpDigits = this.curNumberHasExp;
+			if (!Rn(a) || s) if (a !== "e" && a !== "E") if (a !== "-" && a !== "+" || !this.curNumberHasExp || this.curNumberHasExpDigits) if (a !== "." || this.curNumberHasExp || this.curNumberHasDecimal || o) {
+				if (this.curNumber && this.curCommandType !== -1) {
+					var c = Number(this.curNumber);
+					if (isNaN(c)) throw SyntaxError("Invalid number ending at " + i);
+					if (this.curCommandType === K.ARC) {
+						if (this.curArgs.length === 0 || this.curArgs.length === 1) {
+							if (0 > c) throw SyntaxError("Expected positive number, got \"" + c + "\" at index \"" + i + "\"");
+						} else if ((this.curArgs.length === 3 || this.curArgs.length === 4) && this.curNumber !== "0" && this.curNumber !== "1") throw SyntaxError("Expected a flag, got \"" + this.curNumber + "\" at index \"" + i + "\"");
+					}
+					this.curArgs.push(c), this.curArgs.length === Bn[this.curCommandType] && (K.HORIZ_LINE_TO === this.curCommandType ? r({
+						type: K.HORIZ_LINE_TO,
+						relative: this.curCommandRelative,
+						x: c
+					}) : K.VERT_LINE_TO === this.curCommandType ? r({
+						type: K.VERT_LINE_TO,
+						relative: this.curCommandRelative,
+						y: c
+					}) : this.curCommandType === K.MOVE_TO || this.curCommandType === K.LINE_TO || this.curCommandType === K.SMOOTH_QUAD_TO ? (r({
+						type: this.curCommandType,
+						relative: this.curCommandRelative,
+						x: this.curArgs[0],
+						y: this.curArgs[1]
+					}), K.MOVE_TO === this.curCommandType && (this.curCommandType = K.LINE_TO)) : this.curCommandType === K.CURVE_TO ? r({
+						type: K.CURVE_TO,
+						relative: this.curCommandRelative,
+						x1: this.curArgs[0],
+						y1: this.curArgs[1],
+						x2: this.curArgs[2],
+						y2: this.curArgs[3],
+						x: this.curArgs[4],
+						y: this.curArgs[5]
+					}) : this.curCommandType === K.SMOOTH_CURVE_TO ? r({
+						type: K.SMOOTH_CURVE_TO,
+						relative: this.curCommandRelative,
+						x2: this.curArgs[0],
+						y2: this.curArgs[1],
+						x: this.curArgs[2],
+						y: this.curArgs[3]
+					}) : this.curCommandType === K.QUAD_TO ? r({
+						type: K.QUAD_TO,
+						relative: this.curCommandRelative,
+						x1: this.curArgs[0],
+						y1: this.curArgs[1],
+						x: this.curArgs[2],
+						y: this.curArgs[3]
+					}) : this.curCommandType === K.ARC && r({
+						type: K.ARC,
+						relative: this.curCommandRelative,
+						rX: this.curArgs[0],
+						rY: this.curArgs[1],
+						xRot: this.curArgs[2],
+						lArcFlag: this.curArgs[3],
+						sweepFlag: this.curArgs[4],
+						x: this.curArgs[5],
+						y: this.curArgs[6]
+					})), this.curNumber = "", this.curNumberHasExpDigits = !1, this.curNumberHasExp = !1, this.curNumberHasDecimal = !1, this.canParseCommandOrComma = !0;
+				}
+				if (!Ln(a)) if (a === "," && this.canParseCommandOrComma) this.canParseCommandOrComma = !1;
+				else if (a !== "+" && a !== "-" && a !== ".") if (s) this.curNumber = a, this.curNumberHasDecimal = !1;
+				else {
+					if (this.curArgs.length !== 0) throw SyntaxError("Unterminated command at index " + i + ".");
+					if (!this.canParseCommandOrComma) throw SyntaxError("Unexpected character \"" + a + "\" at index " + i + ". Command cannot follow comma");
+					if (this.canParseCommandOrComma = !1, a !== "z" && a !== "Z") if (a === "h" || a === "H") this.curCommandType = K.HORIZ_LINE_TO, this.curCommandRelative = a === "h";
+					else if (a === "v" || a === "V") this.curCommandType = K.VERT_LINE_TO, this.curCommandRelative = a === "v";
+					else if (a === "m" || a === "M") this.curCommandType = K.MOVE_TO, this.curCommandRelative = a === "m";
+					else if (a === "l" || a === "L") this.curCommandType = K.LINE_TO, this.curCommandRelative = a === "l";
+					else if (a === "c" || a === "C") this.curCommandType = K.CURVE_TO, this.curCommandRelative = a === "c";
+					else if (a === "s" || a === "S") this.curCommandType = K.SMOOTH_CURVE_TO, this.curCommandRelative = a === "s";
+					else if (a === "q" || a === "Q") this.curCommandType = K.QUAD_TO, this.curCommandRelative = a === "q";
+					else if (a === "t" || a === "T") this.curCommandType = K.SMOOTH_QUAD_TO, this.curCommandRelative = a === "t";
+					else {
+						if (a !== "a" && a !== "A") throw SyntaxError("Unexpected character \"" + a + "\" at index " + i + ".");
+						this.curCommandType = K.ARC, this.curCommandRelative = a === "a";
+					}
+					else t.push({ type: K.CLOSE_PATH }), this.canParseCommandOrComma = !0, this.curCommandType = -1;
+				}
+				else this.curNumber = a, this.curNumberHasDecimal = a === ".";
+			} else this.curNumber += a, this.curNumberHasDecimal = !0;
+			else this.curNumber += a;
+			else this.curNumber += a, this.curNumberHasExp = !0;
+			else this.curNumber += a, this.curNumberHasExpDigits = this.curNumberHasExp;
 		}
 		return t;
 	}, t.prototype.transform = function(e) {
@@ -2483,7 +2476,7 @@ var Fn, In = function() {
 		return t.parse(e, n), t.finish(n), n;
 	}, t.CLOSE_PATH = 1, t.MOVE_TO = 2, t.HORIZ_LINE_TO = 4, t.VERT_LINE_TO = 8, t.LINE_TO = 16, t.CURVE_TO = 32, t.SMOOTH_CURVE_TO = 64, t.QUAD_TO = 128, t.SMOOTH_QUAD_TO = 256, t.ARC = 512, t.LINE_COMMANDS = t.LINE_TO | t.HORIZ_LINE_TO | t.VERT_LINE_TO, t.DRAWING_COMMANDS = t.HORIZ_LINE_TO | t.VERT_LINE_TO | t.LINE_TO | t.CURVE_TO | t.SMOOTH_CURVE_TO | t.QUAD_TO | t.SMOOTH_QUAD_TO | t.ARC, t;
 }(In), Bn = ((Fn = {})[K.MOVE_TO] = 2, Fn[K.LINE_TO] = 2, Fn[K.HORIZ_LINE_TO] = 1, Fn[K.VERT_LINE_TO] = 1, Fn[K.CLOSE_PATH] = 0, Fn[K.QUAD_TO] = 4, Fn[K.SMOOTH_QUAD_TO] = 2, Fn[K.CURVE_TO] = 6, Fn[K.SMOOTH_CURVE_TO] = 4, Fn[K.ARC] = 7, Fn);
-(/* @__PURE__ */ t((() => {
+(/* @__PURE__ */ n((() => {
 	var e = ae().PROPER, t = fe(), n = B(), r = bt(), a = i(), o = Pt(), s = "toString", c = RegExp.prototype, l = c[s], u = a(function() {
 		return l.call({
 			source: "a",
@@ -3081,7 +3074,8 @@ function qn(e, t, n, r, i, a) {
 var Jn = function e() {
 	Hn(this, e), this.r = 0, this.g = 0, this.b = 0, this.a = 0, this.next = null;
 };
-// node_modules/canvg/lib/index.es.js
+//#endregion
+//#region node_modules/canvg/lib/index.es.js
 function Yn() {
 	var { DOMParser: e } = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {}, t = {
 		window: null,
@@ -3233,7 +3227,7 @@ var J = class e {
 	}
 	getColor(e) {
 		var t = this.getString(e);
-		return this.isNormalizedColor || (this.isNormalizedColor = !0, t = ir(t), this.value = t), t;
+		return this.isNormalizedColor ? t : (this.isNormalizedColor = !0, t = ir(t), this.value = t, t);
 	}
 	getDpi() {
 		return 96;
@@ -3248,7 +3242,7 @@ var J = class e {
 		return this.getString().replace(/[0-9.-]/g, "");
 	}
 	getPixels(e) {
-		var t = arguments.length > 1 && arguments[1] !== void 0 && arguments[1];
+		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1;
 		if (!this.hasValue()) return 0;
 		var [n, r] = typeof e == "boolean" ? [void 0, e] : [e], { viewPort: i } = this.document.screen;
 		switch (!0) {
@@ -3409,7 +3403,7 @@ var Tr = class {
 		}
 	}
 	checkPath(e, t) {
-		if (this.working && t) {
+		if (!(!this.working || !t)) {
 			var { events: n, eventElements: r } = this;
 			n.forEach((n, i) => {
 				var { x: a, y: o } = n;
@@ -3418,7 +3412,7 @@ var Tr = class {
 		}
 	}
 	checkBoundingBox(e, t) {
-		if (this.working && t) {
+		if (!(!this.working || !t)) {
 			var { events: n, eventElements: r } = this;
 			n.forEach((n, i) => {
 				var { x: a, y: o } = n;
@@ -3490,7 +3484,9 @@ var Tr = class {
 			case v === "meet":
 				n.scale(x, x);
 				break;
-			case v === "slice": n.scale(S, S);
+			case v === "slice":
+				n.scale(S, S);
+				break;
 		}
 		n.translate(-c, -l);
 	}
@@ -3739,8 +3735,8 @@ Hr.transformTypes = {
 };
 var X = class e {
 	constructor(e, t) {
-		var n = arguments.length > 2 && arguments[2] !== void 0 && arguments[2];
-		if (this.document = e, this.node = t, this.captureTextNodes = n, this.attributes = Object.create(null), this.styles = Object.create(null), this.stylesSpecificity = Object.create(null), this.animationFrozen = !1, this.animationFrozenValue = "", this.parent = null, this.children = [], t && t.nodeType === 1) {
+		var n = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : !1;
+		if (this.document = e, this.node = t, this.captureTextNodes = n, this.attributes = Object.create(null), this.styles = Object.create(null), this.stylesSpecificity = Object.create(null), this.animationFrozen = !1, this.animationFrozenValue = "", this.parent = null, this.children = [], !(!t || t.nodeType !== 1)) {
 			Array.from(t.attributes).forEach((t) => {
 				var n = nr(t.nodeName);
 				this.attributes[n] = new J(e, n, t.value);
@@ -3761,7 +3757,7 @@ var X = class e {
 		}
 	}
 	getAttribute(e) {
-		var t = arguments.length > 1 && arguments[1] !== void 0 && arguments[1], n = this.attributes[e];
+		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1, n = this.attributes[e];
 		if (!n && t) {
 			var r = new J(this.document, e, "");
 			return this.attributes[e] = r, r;
@@ -3773,7 +3769,7 @@ var X = class e {
 		return J.empty(this.document);
 	}
 	getStyle(e) {
-		var t = arguments.length > 1 && arguments[1] !== void 0 && arguments[1], n = arguments.length > 2 && arguments[2] !== void 0 && arguments[2], r = this.styles[e];
+		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1, n = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : !1, r = this.styles[e];
 		if (r) return r;
 		var i = this.getAttribute(e);
 		if (i != null && i.hasValue()) return this.styles[e] = i, i;
@@ -3791,7 +3787,7 @@ var X = class e {
 		return r || J.empty(this.document);
 	}
 	render(e) {
-		if (this.getStyle("display").getString() !== "none" && this.getStyle("visibility").getString() !== "hidden") {
+		if (!(this.getStyle("display").getString() === "none" || this.getStyle("visibility").getString() === "hidden")) {
 			if (e.save(), this.getStyle("mask").hasValue()) {
 				var t = this.getStyle("mask").getDefinition();
 				t && (this.applyEffects(e), t.apply(e, this));
@@ -3978,14 +3974,14 @@ var Yr = class {
 			if (a === 0) return;
 			var c = -s / a;
 			0 < c && c < 1 && (e ? this.addX(this.sumCubic(c, t, n, r, i)) : this.addY(this.sumCubic(c, t, n, r, i)));
-		} else {
-			var l = a ** 2 - 4 * s * o;
-			if (!(l < 0)) {
-				var u = (-a + Math.sqrt(l)) / (2 * o);
-				0 < u && u < 1 && (e ? this.addX(this.sumCubic(u, t, n, r, i)) : this.addY(this.sumCubic(u, t, n, r, i)));
-				var d = (-a - Math.sqrt(l)) / (2 * o);
-				0 < d && d < 1 && (e ? this.addX(this.sumCubic(d, t, n, r, i)) : this.addY(this.sumCubic(d, t, n, r, i)));
-			}
+			return;
+		}
+		var l = a ** 2 - 4 * s * o;
+		if (!(l < 0)) {
+			var u = (-a + Math.sqrt(l)) / (2 * o);
+			0 < u && u < 1 && (e ? this.addX(this.sumCubic(u, t, n, r, i)) : this.addY(this.sumCubic(u, t, n, r, i)));
+			var d = (-a - Math.sqrt(l)) / (2 * o);
+			0 < d && d < 1 && (e ? this.addX(this.sumCubic(d, t, n, r, i)) : this.addY(this.sumCubic(d, t, n, r, i)));
 		}
 	}
 	addBezierCurve(e, t, n, r, i, a, o, s) {
@@ -4070,7 +4066,7 @@ var Yr = class {
 		return e;
 	}
 	setContext(e) {
-		var t = arguments.length > 1 && arguments[1] !== void 0 && arguments[1];
+		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1;
 		if (!t) {
 			var n = this.getStyle("fill"), r = this.getStyle("fill-opacity"), i = this.getStyle("stroke"), a = this.getStyle("stroke-opacity");
 			if (n.isUrlDefinition()) {
@@ -4095,7 +4091,7 @@ var Yr = class {
 			var d = this.getStyle("stroke-linecap"), f = this.getStyle("stroke-linejoin"), p = this.getStyle("stroke-miterlimit"), m = this.getStyle("stroke-dasharray"), h = this.getStyle("stroke-dashoffset");
 			if (d.hasValue() && (e.lineCap = d.getString()), f.hasValue() && (e.lineJoin = f.getString()), p.hasValue() && (e.miterLimit = p.getNumber()), m.hasValue() && m.getString() !== "none") {
 				var g = q(m.getString());
-				e.setLineDash === void 0 ? e.webkitLineDash === void 0 ? e.mozDash !== void 0 && (g.length !== 1 || g[0] !== 0) && (e.mozDash = g) : e.webkitLineDash = g : e.setLineDash(g);
+				e.setLineDash === void 0 ? e.webkitLineDash === void 0 ? e.mozDash !== void 0 && !(g.length === 1 && g[0] === 0) && (e.mozDash = g) : e.webkitLineDash = g : e.setLineDash(g);
 				var _ = h.getPixels();
 				e.lineDashOffset === void 0 ? e.webkitLineDashOffset === void 0 ? e.mozDashOffset !== void 0 && (e.mozDashOffset = _) : e.webkitLineDashOffset = _ : e.lineDashOffset = _;
 			}
@@ -4143,7 +4139,9 @@ var Yr = class {
 			case Z.ARC:
 				this.pathA(e, n);
 				break;
-			case Z.CLOSE_PATH: this.pathZ(e, n);
+			case Z.CLOSE_PATH:
+				this.pathZ(e, n);
+				break;
 		}
 		return n;
 	}
@@ -4302,10 +4300,10 @@ var Yr = class {
 	}
 }, Qr = class e extends Xr {
 	constructor(t, n, r) {
-		super(t, n, new.target === e || r), this.type = "text", this.x = 0, this.y = 0, this.measureCache = -1;
+		super(t, n, new.target === e ? !0 : r), this.type = "text", this.x = 0, this.y = 0, this.measureCache = -1;
 	}
 	setContext(e) {
-		var t = arguments.length > 1 && arguments[1] !== void 0 && arguments[1];
+		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1;
 		super.setContext(e, t);
 		var n = this.getStyle("dominant-baseline").getTextBaseline() || this.getStyle("alignment-baseline").getTextBaseline();
 		n && (e.textBaseline = n);
@@ -4349,33 +4347,35 @@ var Yr = class {
 		return r === 0 && (a = $n(a)), r === i && (a = er(a)), a;
 	}
 	renderChildren(e) {
-		if (this.type !== "text") this.renderTElementChildren(e);
-		else {
-			this.initializeCoordinates(), this.adjustChildCoordinatesRecursive(e), this.children.forEach((t, n) => {
-				this.renderChild(e, this, this, n);
-			});
-			var { mouse: t } = this.document.screen;
-			t.isWorking() && t.checkBoundingBox(this, this.getBoundingBox(e));
+		if (this.type !== "text") {
+			this.renderTElementChildren(e);
+			return;
 		}
+		this.initializeCoordinates(), this.adjustChildCoordinatesRecursive(e), this.children.forEach((t, n) => {
+			this.renderChild(e, this, this, n);
+		});
+		var { mouse: t } = this.document.screen;
+		t.isWorking() && t.checkBoundingBox(this, this.getBoundingBox(e));
 	}
 	renderTElementChildren(e) {
 		var { document: t, parent: n } = this, r = this.getText(), i = n.getStyle("font-family").getDefinition();
-		if (i) for (var { unitsPerEm: a } = i.fontFace, o = Jr.parse(t.ctx.font), s = n.getStyle("font-size").getNumber(o.fontSize), c = n.getStyle("font-style").getString(o.fontStyle), l = s / a, u = i.isRTL ? r.split("").reverse().join("") : r, d = q(n.getAttribute("dx").getString()), f = u.length, p = 0; p < f; p++) {
-			var m = this.getGlyph(i, u, p);
-			e.translate(this.x, this.y), e.scale(l, -l);
-			var h = e.lineWidth;
-			e.lineWidth = e.lineWidth * a / s, c === "italic" && e.transform(1, 0, .4, 1, 0, 0), m.render(e), c === "italic" && e.transform(1, 0, -.4, 1, 0, 0), e.lineWidth = h, e.scale(1 / l, -1 / l), e.translate(-this.x, -this.y), this.x += s * (m.horizAdvX || i.horizAdvX) / a, d[p] !== void 0 && !isNaN(d[p]) && (this.x += d[p]);
+		if (i) {
+			for (var { unitsPerEm: a } = i.fontFace, o = Jr.parse(t.ctx.font), s = n.getStyle("font-size").getNumber(o.fontSize), c = n.getStyle("font-style").getString(o.fontStyle), l = s / a, u = i.isRTL ? r.split("").reverse().join("") : r, d = q(n.getAttribute("dx").getString()), f = u.length, p = 0; p < f; p++) {
+				var m = this.getGlyph(i, u, p);
+				e.translate(this.x, this.y), e.scale(l, -l);
+				var h = e.lineWidth;
+				e.lineWidth = e.lineWidth * a / s, c === "italic" && e.transform(1, 0, .4, 1, 0, 0), m.render(e), c === "italic" && e.transform(1, 0, -.4, 1, 0, 0), e.lineWidth = h, e.scale(1 / l, -1 / l), e.translate(-this.x, -this.y), this.x += s * (m.horizAdvX || i.horizAdvX) / a, d[p] !== void 0 && !isNaN(d[p]) && (this.x += d[p]);
+			}
+			return;
 		}
-		else {
-			var { x: g, y: _ } = this;
-			e.fillStyle && e.fillText(r, g, _), e.strokeStyle && e.strokeText(r, g, _);
-		}
+		var { x: g, y: _ } = this;
+		e.fillStyle && e.fillText(r, g, _), e.strokeStyle && e.strokeText(r, g, _);
 	}
 	applyAnchoring() {
 		if (!(this.textChunkStart >= this.leafTexts.length)) {
-			var e = this.leafTexts[this.textChunkStart], t = e.getStyle("text-anchor").getString("start"), n = 0;
-			n = t === "start" ? e.x - this.minX : t === "end" ? e.x - this.maxX : e.x - (this.minX + this.maxX) / 2;
-			for (var r = this.textChunkStart; r < this.leafTexts.length; r++) this.leafTexts[r].x += n;
+			var e = this.leafTexts[this.textChunkStart], t = e.getStyle("text-anchor").getString("start"), n = !1, r = 0;
+			r = t === "start" && !n || t === "end" && n ? e.x - this.minX : t === "end" && !n || t === "start" && n ? e.x - this.maxX : e.x - (this.minX + this.maxX) / 2;
+			for (var i = this.textChunkStart; i < this.leafTexts.length; i++) this.leafTexts[i].x += r;
 			this.minX = Infinity, this.maxX = -Infinity, this.textChunkStart = this.leafTexts.length;
 		}
 	}
@@ -4445,7 +4445,7 @@ var Yr = class {
 	}
 }, $r = class e extends Qr {
 	constructor(t, n, r) {
-		super(t, n, new.target === e || r), this.type = "tspan", this.text = this.children.length > 0 ? "" : this.getTextFromNode();
+		super(t, n, new.target === e ? !0 : r), this.type = "tspan", this.text = this.children.length > 0 ? "" : this.getTextFromNode();
 	}
 	getText() {
 		return this.text;
@@ -4489,13 +4489,11 @@ var Yr = class {
 		super.clearContext(e), this.document.screen.viewPort.removeCurrent();
 	}
 	resize(e) {
-		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : e, n = arguments.length > 2 && arguments[2] !== void 0 && arguments[2], r = this.getAttribute("width", !0), i = this.getAttribute("height", !0), a = this.getAttribute("viewBox"), o = this.getAttribute("style"), s = r.getNumber(0), c = i.getNumber(0);
-		if (n) {
-			if (typeof n == "string") this.getAttribute("preserveAspectRatio", !0).setValue(n);
-			else {
-				var l = this.getAttribute("preserveAspectRatio");
-				l.hasValue() && l.setValue(l.getString().replace(/^\s*(\S.*\S)\s*$/, "$1"));
-			}
+		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : e, n = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : !1, r = this.getAttribute("width", !0), i = this.getAttribute("height", !0), a = this.getAttribute("viewBox"), o = this.getAttribute("style"), s = r.getNumber(0), c = i.getNumber(0);
+		if (n) if (typeof n == "string") this.getAttribute("preserveAspectRatio", !0).setValue(n);
+		else {
+			var l = this.getAttribute("preserveAspectRatio");
+			l.hasValue() && l.setValue(l.getString().replace(/^\s*(\S.*\S)\s*$/, "$1"));
 		}
 		if (r.setValue(e), i.setValue(t), a.hasValue() || a.setValue(`0 0 ${s || e} ${c || t}`), o.hasValue()) {
 			var u = this.getStyle("width"), d = this.getStyle("height");
@@ -4663,7 +4661,7 @@ var Yr = class {
 	getGradient(e, t) {
 		var n = this.getGradientUnits() === "objectBoundingBox", r = n ? t.getBoundingBox(e) : null;
 		if (n && !r) return null;
-		this.getAttribute("x1").hasValue() || this.getAttribute("y1").hasValue() || this.getAttribute("x2").hasValue() || this.getAttribute("y2").hasValue() || (this.getAttribute("x1", !0).setValue(0), this.getAttribute("y1", !0).setValue(0), this.getAttribute("x2", !0).setValue(1), this.getAttribute("y2", !0).setValue(0));
+		!this.getAttribute("x1").hasValue() && !this.getAttribute("y1").hasValue() && !this.getAttribute("x2").hasValue() && !this.getAttribute("y2").hasValue() && (this.getAttribute("x1", !0).setValue(0), this.getAttribute("y1", !0).setValue(0), this.getAttribute("x2", !0).setValue(1), this.getAttribute("y2", !0).setValue(0));
 		var i = n ? r.x + r.width * this.getAttribute("x1").getNumber() : this.getAttribute("x1").getPixels("x"), a = n ? r.y + r.height * this.getAttribute("y1").getNumber() : this.getAttribute("y1").getPixels("y"), o = n ? r.x + r.width * this.getAttribute("x2").getNumber() : this.getAttribute("x2").getPixels("x"), s = n ? r.y + r.height * this.getAttribute("y2").getNumber() : this.getAttribute("y2").getPixels("y");
 		return i === o && a === s ? null : e.createLinearGradient(i, a, o, s);
 	}
@@ -4761,6 +4759,7 @@ var Yr = class {
 			case "glyph":
 				var s = a;
 				s.arabicForm ? (this.isRTL = !0, this.isArabic = !0, this.glyphs[s.unicode] === void 0 && (this.glyphs[s.unicode] = Object.create(null)), this.glyphs[s.unicode][s.arabicForm] = s) : this.glyphs[s.unicode] = s;
+				break;
 		}
 	}
 	render() {}
@@ -4835,7 +4834,7 @@ function Ti(e) {
 }
 var Ei = class extends Qr {
 	constructor(e, t, n) {
-		super(e, t, n), this.type = "textPath", this.textWidth = 0, this.textHeight = 0, this.pathLength = -1, this.glyphInfo = null, this.letterSpacingCache = [], this.measuresCache = /* @__PURE__ */ new Map([["", 0]]);
+		super(e, t, n), this.type = "textPath", this.textWidth = 0, this.textHeight = 0, this.pathLength = -1, this.glyphInfo = null, this.letterSpacingCache = [], this.measuresCache = new Map([["", 0]]);
 		var r = this.getHrefAttribute().getDefinition();
 		this.text = this.getTextFromNode(), this.dataArray = this.parsePathData(r);
 	}
@@ -4863,7 +4862,9 @@ var Ei = class extends Qr {
 					var [i, a, o, s, c, l, u, d] = r, f = o > s ? o : s, p = o > s ? 1 : o / s, m = o > s ? s / o : 1;
 					e && (e.translate(i, a), e.rotate(u), e.scale(p, m), e.arc(0, 0, f, c, c + l, !!(1 - d)), e.scale(1 / p, 1 / m), e.rotate(-u), e.translate(-i, -a));
 					break;
-				case Z.CLOSE_PATH: e && e.closePath();
+				case Z.CLOSE_PATH:
+					e && e.closePath();
+					break;
 			}
 		});
 	}
@@ -4920,7 +4921,7 @@ var Ei = class extends Qr {
 			var g = this.getPathLength(), _ = this.getStyle("startOffset").getNumber(0) * g, v = 0;
 			(o === "middle" || o === "center") && (v = -h / 2), (o === "end" || o === "right") && (v = -h), v += _, n.forEach((t, i) => {
 				var { offset: s, segment: c, rotation: l } = this.findSegmentToFitChar(e, o, h, g, r, v, a, t, i);
-				v = s, c.p0 && c.p1 && this.glyphInfo.push({
+				v = s, !(!c.p0 || !c.p1) && this.glyphInfo.push({
 					text: n[i],
 					p0: c.p0,
 					p1: c.p1,
@@ -4962,7 +4963,9 @@ var Ei = class extends Qr {
 				case Z.ARC:
 					c = this.pathA(n);
 					break;
-				case Z.CLOSE_PATH: Q.pathZ(n);
+				case Z.CLOSE_PATH:
+					Q.pathZ(n);
+					break;
 			}
 			o.type === Z.CLOSE_PATH ? t.push({
 				type: Z.CLOSE_PATH,
@@ -5073,8 +5076,11 @@ var Ei = class extends Qr {
 		var t = this.getPathLength(), n = 0, r = null;
 		if (e < -5e-5 || e - 5e-5 > t) return null;
 		var { dataArray: i } = this;
-		for (var a of i) if (a && (a.pathLength < 5e-5 || n + a.pathLength + 5e-5 < e)) n += a.pathLength;
-		else {
+		for (var a of i) {
+			if (a && (a.pathLength < 5e-5 || n + a.pathLength + 5e-5 < e)) {
+				n += a.pathLength;
+				continue;
+			}
 			var o = e - n, s = 0;
 			switch (a.type) {
 				case Z.LINE_TO:
@@ -5088,7 +5094,9 @@ var Ei = class extends Qr {
 				case Z.CURVE_TO:
 					s = o / a.pathLength, s > 1 && (s = 1), r = this.getPointOnCubicBezier(s, a.start.x, a.start.y, a.points[0], a.points[1], a.points[2], a.points[3], a.points[4], a.points[5]);
 					break;
-				case Z.QUAD_TO: s = o / a.pathLength, s > 1 && (s = 1), r = this.getPointOnQuadraticBezier(s, a.start.x, a.start.y, a.points[0], a.points[1], a.points[2], a.points[3]);
+				case Z.QUAD_TO:
+					s = o / a.pathLength, s > 1 && (s = 1), r = this.getPointOnQuadraticBezier(s, a.start.x, a.start.y, a.points[0], a.points[1], a.points[2], a.points[3]);
+					break;
 			}
 			if (r) return r;
 			break;
@@ -5133,7 +5141,7 @@ var Ei = class extends Qr {
 			};
 			for (var a = 0, o = 0; o <= n; o += r) {
 				var s = this.getPointOnPath(o), c = this.getPointOnPath(o + r);
-				s && c && (a += this.getLineLength(s.x, s.y, c.x, c.y), a >= i && (this.equidistantCache.points.push({
+				!s || !c || (a += this.getLineLength(s.x, s.y, c.x, c.y), a >= i && (this.equidistantCache.points.push({
 					x: s.x,
 					y: s.y,
 					distance: o
@@ -5172,7 +5180,7 @@ var Ei = class extends Qr {
 			var n = Di.exec(e);
 			if (n) {
 				var r = n[5];
-				t.image = n[4] === "base64" ? atob(r) : decodeURIComponent(r);
+				n[4] === "base64" ? t.image = atob(r) : t.image = decodeURIComponent(r);
 			} else try {
 				t.image = yield (yield t.document.fetch(e)).text();
 			} catch (t) {
@@ -5183,7 +5191,7 @@ var Ei = class extends Qr {
 	}
 	renderChildren(e) {
 		var { document: t, image: n, loaded: r } = this, i = this.getAttribute("x").getPixels("x"), a = this.getAttribute("y").getPixels("y"), o = this.getStyle("width").getPixels("x"), s = this.getStyle("height").getPixels("y");
-		if (r && n && o && s) {
+		if (!(!r || !n || !o || !s)) {
 			if (e.save(), e.translate(i, a), this.isSvg) {
 				var c = t.canvg.forkString(e, this.image, {
 					ignoreMouse: !0,
@@ -5381,33 +5389,35 @@ var Ii = class extends X {
 					1
 				];
 				break;
-			case "luminanceToAlpha": r = [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				.2125,
-				.7154,
-				.0721,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				1
-			];
+			case "luminanceToAlpha":
+				r = [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					.2125,
+					.7154,
+					.0721,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					1
+				];
+				break;
 		}
 		this.matrix = r, this.includeOpacity = this.getAttribute("includeOpacity").hasValue();
 	}
@@ -5598,7 +5608,7 @@ function Zi(e) {
 }
 function Qi() {
 	return Qi = yt(function* (e) {
-		var t = arguments.length > 1 && arguments[1] !== void 0 && arguments[1], n = document.createElement("img");
+		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1, n = document.createElement("img");
 		return t && (n.crossOrigin = "Anonymous"), new Promise((t, r) => {
 			n.onload = () => {
 				t(n);
@@ -5693,13 +5703,13 @@ var na = class e {
 	static from(t, n) {
 		var r = arguments;
 		return yt(function* () {
-			var i = r.length > 2 && r[2] !== void 0 ? r[2] : {}, a = yield new Mr(i).parse(n);
-			return new e(t, a, i);
+			var i = r.length > 2 && r[2] !== void 0 ? r[2] : {};
+			return new e(t, yield new Mr(i).parse(n), i);
 		})();
 	}
 	static fromString(t, n) {
-		var r = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : {}, i = new Mr(r).parseFromString(n);
-		return new e(t, i, r);
+		var r = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : {};
+		return new e(t, new Mr(r).parseFromString(n), r);
 	}
 	fork(t, n) {
 		var r = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : {};
@@ -5734,8 +5744,9 @@ var na = class e {
 		this.screen.stop();
 	}
 	resize(e) {
-		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : e, n = arguments.length > 2 && arguments[2] !== void 0 && arguments[2];
+		var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : e, n = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : !1;
 		this.documentElement.resize(e, t, n);
 	}
 };
+//#endregion
 export { Ci as AElement, _i as AnimateColorElement, gi as AnimateElement, vi as AnimateTransformElement, Yr as BoundingBox, vr as CB1, yr as CB2, br as CB3, xr as CB4, na as Canvg, na as default, ri as CircleElement, zi as ClipPathElement, ui as DefsElement, Ki as DescElement, $i as Document, X as Element, ii as EllipseElement, Ii as FeColorMatrixElement, Ui as FeCompositeElement, Vi as FeDropShadowElement, Wi as FeGaussianBlurElement, Hi as FeMorphologyElement, Bi as FilterElement, Jr as Font, yi as FontElement, bi as FontFaceElement, di as GElement, Zr as GlyphElement, fi as GradientElement, Oi as ImageElement, ai as LineElement, pi as LinearGradientElement, li as MarkerElement, Li as MaskElement, Ir as Matrix, xi as MissingGlyphElement, Er as Mouse, mr as PSEUDO_ZERO, Mr as Parser, Q as PathElement, Z as PathParser, ci as PatternElement, Y as Point, si as PolygonElement, oi as PolylineElement, J as Property, Sr as QB1, Cr as QB2, wr as QB3, mi as RadialGradientElement, ni as RectElement, Xr as RenderedElement, Pr as Rotate, ti as SVGElement, Ai as SVGFontLoader, Fr as Scale, kr as Screen, Lr as Skew, Rr as SkewX, zr as SkewY, hi as StopElement, ji as StyleElement, ki as SymbolElement, Si as TRefElement, $r as TSpanElement, Qr as TextElement, Ei as TextPathElement, Gi as TitleElement, Hr as Transform, Nr as Translate, Ur as UnknownElement, Mi as UseElement, Tr as ViewPort, Qn as compressSpaces, pr as getSelectorSpecificity, nr as normalizeAttributeName, ir as normalizeColor, rr as parseExternalUrl, Zn as presets, q as toNumbers, $n as trimLeft, er as trimRight, hr as vectorMagnitude, _r as vectorsAngle, gr as vectorsRatio };

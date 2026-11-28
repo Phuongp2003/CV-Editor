@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node_modules/@babel/runtime/helpers/esm/typeof.js
+//#region node_modules/@babel/runtime/helpers/esm/typeof.js
 function e(t) {
 	"@babel/helpers - typeof";
 	return e = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
@@ -8,4 +8,5 @@ function e(t) {
 		return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
 	}, e(t);
 }
+//#endregion
 export { e as t };

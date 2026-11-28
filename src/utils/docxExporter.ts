@@ -14,7 +14,7 @@ import { cleanUrl, parseRichText } from '@/utils/richText'
 
 /** Maps the PDF font choice to a font Word is likely to have. */
 function docxFontName(selectedFont: string, customFontName?: string): string {
-  if (selectedFont === 'notosans') return 'Calibri'
+  if (selectedFont === 'notosans') return 'Noto Sans'
   if (selectedFont === 'arial') return 'Arial'
   if (selectedFont === 'custom' && customFontName?.trim()) return customFontName.trim()
   if (selectedFont === 'garamond') return 'EB Garamond'
