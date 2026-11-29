@@ -23,11 +23,12 @@
   "layout": {
     "sectionsOrder": ["summary", "experience", "skills", "education", "projects", "custom:publications", "page-break", "certificates", "objective"],
     "disabledSections": ["objective"],
-    "sectionLabels": { "projects": "Selected Projects" }
+    "sectionLabels": { "projects": "Selected Projects" },
+    "experienceCompanyMode": "separate-titles"
   }
 }
 ```
-Use the optional `page-break` entry in `layout.sectionsOrder` before a section that should start on a fresh page. It is a layout marker: it adds no heading or content and can be moved in the editor's section list.
+Use the optional `page-break` entry in `layout.sectionsOrder` before a section that should start on a fresh page. It is a layout marker: it adds no heading or content and can be moved in the editor's section list. For long Experience, Projects or custom experience sections, set `pageBreakBefore: true` on an individual entry to start it on a new page. `experienceCompanyMode` controls whether consecutive jobs at one company share a heading. The pagination setting `sectionBreakWrap` belongs in `config.json`.
 Built-in content sections: `summary`, `objective`, `experience`, `skills`, `education`, `projects`, `certificates`. `page-break` is a layout-only marker and may appear once in `sectionsOrder`. A custom section key is `custom:<id>` and must match one item in `cv.customSections`. Custom sections select a `summary`, `experience`, or `skills` preset. Experience preset entries use company as H2, optionally show company dates, and may show job title as H3 with its own optional dates; put bullets and description under the lowest enabled heading. Other experience styles can inherit the global style or choose classic, role-company, or one-line. Older custom sections without a preset stay on the inherited Experience style. The user may add any number of custom sections. `coverLetter` is optional and follows the website schema.
 
 Write bullets as context or problem, personal action, mechanism and verifiable result. Prefer named products and concrete behavior. Distinguish shipped work from feature-branch or lab work. Projects are a supporting section for product-level context and evidence; use them for substantial systems even when the work was done at an employer. Each substantial project needs an accurate overview that tells the reader what the real system does, its domain and users, purpose, verified scale/scope and where the candidate worked in it. Use contribution bullets to make personal ownership and outcomes clear. The overview is project context, not a substitute for the candidate's role, and must not repeat Experience bullets.
