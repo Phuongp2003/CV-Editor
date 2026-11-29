@@ -31,7 +31,8 @@ const SHORT_ID_RE = /^[0-9A-Za-z]{6,16}$/
 const MAX_INLINE_PHOTO_CHARS = 8192
 
 export function getShareApiBase(): string {
-  const raw = (import.meta.env?.VITE_SHARE_API_URL as string | undefined) || ''
+  const raw = (import.meta.env?.VITE_SHARE_API_URL as string | undefined)
+    || (import.meta.env?.PROD ? 'https://cv-editor-share-worker.phambuinamphuong.workers.dev' : '')
   return raw.trim().replace(/\/+$/, '')
 }
 

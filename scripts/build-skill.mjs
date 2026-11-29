@@ -39,7 +39,7 @@ for (const file of walk(skillDir)) {
 // 2. .codex-plugin/plugin.json manifest
 const codexPlugin = {
   name: 'cv-editor',
-  version: '1.1.6',
+  version: '1.1.7',
   description: 'Write, rewrite or tailor a one-page Harvard-style CV for CV Editor (cv-editor.fynx.io.vn) with ATS and AI-slop validation.',
   author: {
     name: 'Pham Bui Nam Phuong',
@@ -61,7 +61,7 @@ files['.codex-plugin/plugin.json'] = [strToU8(JSON.stringify(codexPlugin, null, 
 // 3. .claude-plugin/plugin.json manifest
 const claudePlugin = {
   name: 'cv-editor',
-  version: '1.1.6',
+  version: '1.1.7',
   description: 'Write, rewrite or tailor a one-page Harvard-style CV for CV Editor (cv-editor.fynx.io.vn) with ATS and AI-slop validation.',
   author: {
     name: 'Pham Bui Nam Phuong',
