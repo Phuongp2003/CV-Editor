@@ -141,7 +141,7 @@ function shortLink(url: string): string {
 function allText(cv: CVData): string {
   const parts: string[] = [cv.name, cv.location, cv.email, cv.phone, cv.summary, cv.objective]
   cv.experiences.forEach((e) => parts.push(e.position, e.company, e.location, e.dates, ...e.bullets.map((b) => b.text)))
-  cv.projects.forEach((p) => parts.push(p.projectName, p.overview || '', p.dates || '', p.technologies || '', ...p.bullets.map((b) => b.text)))
+  cv.projects.forEach((p) => parts.push(p.projectName, p.projectLink || '', p.overview || '', p.dates || '', p.technologies || '', ...p.bullets.map((b) => b.text)))
   cv.customSections?.forEach((section) => {
     parts.push(section.title, section.summaryText || '')
     section.skills?.forEach((skill) => parts.push(skill.skill, skill.description))
@@ -208,6 +208,44 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
   const textRight = (text: string, xRight: number, yy: number) => doc.text(text, xRight - tw(text), yy)
   const textCenter = (text: string, xMid: number, yy: number) => doc.text(text, xMid - tw(text) / 2, yy)
   const color = (c: string) => doc.setTextColor(c)
+  const projectLinkSize = L.body - 0.5
+  function projectLinkLabel(url: string) {
+    try {
+      const hostname = new URL(cleanUrl(url)).hostname.replace(/^www\./, '').toLowerCase()
+      if (hostname === 'github.com' || hostname.endsWith('.github.com')) return 'GitHub'
+      if (hostname === 'gitlab.com' || hostname.endsWith('.gitlab.com')) return 'GitLab'
+      if (hostname === 'youtu.be' || hostname.includes('youtube.com') || hostname.includes('vimeo.com')) return 'Demo'
+      if (hostname.includes('docs.google.com')) return 'Document'
+    } catch {
+      return 'Website'
+    }
+    return 'Website'
+  }
+  function projectTitleText(title: string, label: string) {
+    return title.replace(new RegExp(`\\s*\\|\\s*${label}\\s*$`, 'i'), '').trim()
+  }
+  function projectTitleWidth(title: string) {
+    const words = richWords(`**${title}**`)
+    return words.reduce((sum, word, index) => sum + widthOf({ ...word, text: index === words.length - 1 ? word.text.trimEnd() : word.text }, L.body), 0)
+  }
+  function projectHeadingFits(title: string, label: string, dates: string) {
+    const titleWidth = projectTitleWidth(title)
+    setFont('normal', projectLinkSize)
+    const linkWidth = label ? tw(' | ') + tw(label) : 0
+    setFont('normal')
+    const dateWidth = dates ? tw(dates) + 12 : 0
+    return titleWidth + linkWidth <= width - dateWidth
+  }
+  function drawProjectLink(url: string, label: string, x: number, baseline: number) {
+    setFont('normal', projectLinkSize)
+    const linkWidth = tw(label)
+    color(L.linkColor)
+    doc.text(label, x, baseline)
+    doc.setLineWidth(0.4)
+    doc.line(x, baseline + 1, x + linkWidth, baseline + 1)
+    doc.link(x, baseline - projectLinkSize * 0.8, linkWidth, projectLinkSize, { url: cleanUrl(url) })
+    color('#000000')
+  }
   const ensure = (h: number) => {
     if (y + h > bottom) {
       doc.addPage('a4', 'p')
@@ -534,18 +572,16 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
   }
   function measureProjectEntry(project: CVData['projects'][number]) {
     let height = 0
-    const title = project.projectName.trim()
     const link = project.projectLink?.trim()
-    const display = link ? shortLink(link) : ''
-    setFont('normal', L.body - 0.5)
-    const linkWidth = display ? tw(display) : 0
-    if (project.dates?.trim()) {
-      height += measureSplitLine(`**${title}**`, 'normal', project.dates.trim())
-      if (display) height += measureWords(richWords(display), width, L.lineH)
-    } else if (display && linkWidth < width * 0.45) {
-      height += measureWords(richWords(`**${title}**`), width - linkWidth - 12, L.lineH)
+    const label = link ? projectLinkLabel(link) : ''
+    const title = projectTitleText(project.projectName.trim(), label)
+    const dates = project.dates?.trim() || ''
+    if (!label) {
+      height += measureSplitLine(`**${title}**`, 'normal', dates)
+    } else if (projectHeadingFits(title, label, dates)) {
+      height += L.lineH
     } else {
-      height += measureWords(richWords(`**${title}**`), width, L.lineH)
+      height += measureSplitLine(`**${title}**`, 'normal', dates) + L.lineH
     }
     if (project.overview?.trim()) height += measureWords(richWords(project.overview.trim()), width, L.lineH)
     if (project.technologies?.trim()) {
@@ -667,24 +703,32 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
         }
         ensure(L.lineH * (o.sectionBreakWrap === false ? 3 : 2))
         const link = p.projectLink?.trim()
-        const display = link ? shortLink(link) : ''
-        setFont('normal', L.body - 0.5)
-        const lw = display ? tw(display) : 0
-        if (p.dates?.trim()) {
-          drawSplitLine(`**${p.projectName.trim()}**`, 'normal', p.dates.trim())
-          if (display) {
-            const linkY = y
-            drawWords(richWords(display), left, width, L.lineH, L.body, false)
-            doc.link(left, linkY - L.body * 0.8, Math.min(width, tw(display)), L.body, { url: cleanUrl(link) })
+        const label = link ? projectLinkLabel(link) : ''
+        const dates = p.dates?.trim() || ''
+        const title = projectTitleText(p.projectName.trim(), label)
+        if (!label) {
+          drawSplitLine(`**${title}**`, 'normal', dates)
+        } else if (projectHeadingFits(title, label, dates)) {
+          ensure(L.lineH)
+          const baseline = y
+          const words = richWords(`**${title}**`)
+          const titleWidth = projectTitleWidth(title)
+          drawWords(words, left, width, L.lineH, L.body, false)
+          setFont('normal', projectLinkSize)
+          const separator = ' | '
+          const linkX = left + titleWidth + tw(separator)
+          doc.text(separator, left + titleWidth, baseline)
+          drawProjectLink(link, label, linkX, baseline)
+          if (dates) {
+            setFont('normal')
+            color(L.muted)
+            textRight(dates, right, baseline)
+            color('#000000')
           }
-        } else if (display && lw < width * 0.45) {
-          color(L.linkColor)
-          textRight(display, right, y)
-          doc.link(right - lw, y - L.body * 0.8, lw, L.body, { url: cleanUrl(link) })
-          color('#000000')
-          drawWords(richWords(`**${p.projectName.trim()}**`), left, width - lw - 12, L.lineH, L.body, false)
         } else {
-          drawWords(richWords(`**${p.projectName.trim()}**`), left, width, L.lineH, L.body, false)
+          drawSplitLine(`**${title}**`, 'normal', dates)
+          drawProjectLink(link, label, left, y)
+          y += L.lineH
         }
         if (p.overview?.trim()) drawWords(richWords(p.overview.trim()), left, width, L.lineH, L.body, false)
         if (p.technologies?.trim()) bullets([{ id: 'project-technologies', type: 'l1', text: `**Technologies:** ${p.technologies.trim()}` }])

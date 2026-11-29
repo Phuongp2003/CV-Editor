@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch } from 'vue'
-import { jsPDF } from 'jspdf'
 import { useCVStore } from '@/stores/cv'
 import { storeToRefs } from 'pinia'
 import { useI18n } from '@/composables/useI18n'
-import { resolvePdfFont, loadedFonts, ensureFonts } from '@/utils/fonts'
-import { cleanUrl, parseRichText } from '@/utils/richText'
-import type { TextSegment } from '@/utils/richText'
+import { ensureFonts } from '@/utils/fonts'
+import { renderCoverLetterPdf } from '@/utils/pdf/renderCoverLetter'
 
 const store = useCVStore()
 const {
@@ -15,352 +13,53 @@ const {
   selectedFont,
   customFontName,
   language,
-  downloadTrigger,
 } = storeToRefs(store)
 
 const pdfBlobUrl = ref<string | null>(null)
 const { t } = useI18n()
 
-// Rich text parsing structure
-interface RichWord {
-  text: string
-  bold: boolean
-  italic: boolean
-  underline: boolean
-}
-
-function segmentToWords(segments: TextSegment[]): RichWord[] {
-  const words: RichWord[] = []
-  segments.forEach((seg) => {
-    const startsWithSpace = seg.text.startsWith(' ') || seg.text.startsWith('\n') || seg.text.startsWith('\r')
-    const parts: string[] = seg.text.match(/\S+\s*/g) || []
-    if (parts.length === 0 && seg.text) {
-      parts.push(seg.text)
-    }
-    parts.forEach((part, idx) => {
-      let wordText = part
-      if (idx === 0 && startsWithSpace) {
-        const leadingWhitespace = seg.text.match(/^\s+/)?.[0] || ''
-        if (!wordText.startsWith(leadingWhitespace)) {
-          wordText = leadingWhitespace + wordText
-        }
-      }
-      words.push({ text: wordText, bold: seg.bold, italic: seg.italic, underline: seg.underline })
-    })
-  })
-  return words
-}
-
-function wrapRichWords(
-  doc: any,
-  words: RichWord[],
-  maxWidth: number,
-  setFontFunc: (style: string) => void,
-): RichWord[][] {
-  const lines: RichWord[][] = []
-  let currentLine: RichWord[] = []
-  let currentLineWidth = 0
-
-  words.forEach((word) => {
-    let style = 'normal'
-    if (word.bold && word.italic) style = 'bolditalic'
-    else if (word.bold) style = 'bold'
-    else if (word.italic) style = 'italic'
-
-    setFontFunc(style)
-    const wordWidth = doc.getTextWidth(word.text)
-
-    if (currentLineWidth + wordWidth > maxWidth && currentLine.length > 0) {
-      lines.push(currentLine)
-      currentLine = [word]
-      currentLineWidth = wordWidth
-    } else {
-      currentLine.push(word)
-      currentLineWidth += wordWidth
-    }
-  })
-
-  if (currentLine.length > 0) {
-    lines.push(currentLine)
-  }
-
-  return lines
-}
-
 function generatePDF(shouldDownload = false) {
   if (!cl.value) return
-
-  const obj = cl.value
-  const doc = new jsPDF({
-    orientation: 'p',
-    unit: 'pt',
-    format: 'a4',
-    putOnlyUsedFonts: true,
+  const rendered = renderCoverLetterPdf({
+    coverLetter: cl.value,
+    selectedFont: selectedFont.value,
+    customFontName: customFontName.value,
+    language: language.value,
+    sizeMultiplier: sizeMultiplier.value,
   })
-  ;(doc as any).setCharSpace = function () {
-    return this
-  }
-  doc.setTextColor('#000000')
-
-  // Setup typography matching CV
-  const safeMultiplier = Math.min(1.6, Math.max(0.8, sizeMultiplier.value))
-  const bodySize = Math.max(10, Math.round(10 * safeMultiplier))
-  const contactInfoSize = Math.max(9, Math.round(bodySize * 0.9))
-  const titleSize = Math.round(14 * safeMultiplier)
-  const lineHeight = Math.max(15, Math.round(16 * safeMultiplier))
-  const paragraphGap = Math.max(10, Math.round(14 * safeMultiplier))
-
-  const marginLeft = 40
-  const midPage = doc.internal.pageSize.getWidth() / 2
-  const marginRight = doc.internal.pageSize.getWidth() - 30
-  const marginBottom = doc.internal.pageSize.getHeight() - 30
-  const marginTop = 40
-  let y = 40
-
-  const letterText = JSON.stringify(cl.value)
-  const resolved = resolvePdfFont(selectedFont.value, customFontName.value, language.value, letterText)
-  const embedded = resolved.embed ? loadedFonts(resolved.embed) : null
-  if (resolved.embed && !embedded) {
-    ensureFonts(resolved.embed).then(() => generatePDF(shouldDownload))
+  if (!rendered.ok) {
+    ensureFonts(rendered.needsFonts).then(() => generatePDF(shouldDownload))
     return
   }
-  if (embedded) {
-    doc.addFileToVFS('CvFont-normal.ttf', embedded.normal)
-    doc.addFileToVFS('CvFont-bold.ttf', embedded.bold)
-    doc.addFont('CvFont-normal.ttf', resolved.family, 'normal')
-    doc.addFont('CvFont-bold.ttf', resolved.family, 'bold')
-    doc.addFont('CvFont-normal.ttf', resolved.family, 'italic')
-    doc.addFont('CvFont-bold.ttf', resolved.family, 'bolditalic')
-  }
 
-  const setFont = (style = 'normal') => {
-    doc.setFont(resolved.family, style)
-  }
-
-  function checkAndAddPage() {
-    if (y > marginBottom) {
-      doc.addPage('a4', 'p')
-      y = marginTop
-    }
-  }
-
-  const startsWithPunctuation = (str: string | undefined) => {
-    if (!str) return false
-    const trimmed = str.trim()
-    if (trimmed.length === 0) return false
-    const firstChar = trimmed.charAt(0)
-    return [',', '.', ';', ':', '?', '!', ')', ']', '}'].includes(firstChar)
-  }
-
-  function drawRichText(text: string, x: number) {
-    const maxWidth = marginRight - x
-    const paragraphs = text.split(/\r?\n/)
-
-    paragraphs.forEach((para, paraIdx) => {
-      doc.setCharSpace(bodySize * 0.015)
-      const segments = parseRichText(para)
-      const words = segmentToWords(segments)
-      const lines = wrapRichWords(doc, words, maxWidth, setFont)
-
-      lines.forEach((line, index) => {
-        if (paraIdx > 0 || index > 0) {
-          if (index === 0) {
-            y += lineHeight + paragraphGap / 2
-          } else {
-            y += lineHeight
-          }
-          checkAndAddPage()
-        }
-
-        let totalLineWidth = 0
-        line.forEach((word) => {
-          let style = 'normal'
-          if (word.bold && word.italic) style = 'bolditalic'
-          else if (word.bold) style = 'bold'
-          else if (word.italic) style = 'italic'
-          setFont(style)
-          totalLineWidth += doc.getTextWidth(word.text)
-        })
-
-        const isLastLine = index === lines.length - 1
-        const emptySpace = maxWidth - totalLineWidth
-        
-        let justifiableGapsCount = 0
-        for (let i = 0; i < line.length - 1; i++) {
-          if (!startsWithPunctuation(line[i + 1]?.text)) {
-            justifiableGapsCount++
-          }
-        }
-
-        const shouldJustify = !isLastLine && line.length > 1 && emptySpace > 0 && justifiableGapsCount > 0
-        const extraSpace = shouldJustify ? emptySpace / justifiableGapsCount : 0
-
-        let currentX = x
-        line.forEach((word, wIdx) => {
-          let style = 'normal'
-          if (word.bold && word.italic) style = 'bolditalic'
-          else if (word.bold) style = 'bold'
-          else if (word.italic) style = 'italic'
-
-          setFont(style)
-          doc.text(word.text, currentX, y)
-          if (word.underline) {
-            const wordWidth = doc.getTextWidth(word.text)
-            doc.setLineWidth(0.4)
-            doc.line(currentX, y + 1.0, currentX + wordWidth, y + 1.0)
-          }
-          const wordWidth = doc.getTextWidth(word.text)
-          currentX += wordWidth
-          if (shouldJustify && wIdx < line.length - 1 && !startsWithPunctuation(line[wIdx + 1]?.text)) {
-            currentX += extraSpace
-          }
-        })
-      })
-    })
-    doc.setTextColor('#000000')
-  }
-
-  // 1. Draw Sender Header (Centered, matching CV style)
-  setFont('bold')
-  doc.setFontSize(titleSize + 2)
-  doc.setCharSpace((titleSize + 2) * 0.02)
-  doc.text(obj.header.senderName || 'SENDER NAME', midPage, y, { align: 'center' })
-
-  y += Math.round((titleSize + 2) * 1.2)
-  checkAndAddPage()
-
-  setFont('normal')
-  doc.setFontSize(contactInfoSize)
-  doc.setTextColor('#333333')
-  doc.setCharSpace(contactInfoSize * 0.015)
-
-  const contactParts = [obj.header.senderLocation, obj.header.senderEmail, obj.header.senderPhone].filter(p => p?.trim())
-  if (contactParts.length) {
-    doc.text(contactParts.join('  |  '), midPage, y, { align: 'center' })
-    y += lineHeight
-    checkAndAddPage()
-  }
-
-  // Draw thin border divider below sender header
-  doc.setLineWidth(1.0)
-  doc.setDrawColor('#222222')
-  doc.line(marginLeft, y - 4, marginRight, y - 4)
-
-  y += paragraphGap
-  checkAndAddPage()
-
-  // 2. Draw Date
-  setFont('normal')
-  doc.setFontSize(bodySize)
-  doc.setTextColor('#000000')
-  if (obj.header.date) {
-    doc.text(obj.header.date, marginLeft, y)
-    y += lineHeight + paragraphGap / 2
-    checkAndAddPage()
-  }
-
-  // Recipient Block (omitted from PDF output content per user request)
-
-  // 4. Draw Greeting
-  if (obj.greeting) {
-    doc.text(obj.greeting, marginLeft, y)
-    y += lineHeight + paragraphGap / 2
-    checkAndAddPage()
-  }
-
-  // 5. Draw Opening Paragraph
-  if (obj.openingParagraph) {
-    drawRichText(obj.openingParagraph, marginLeft)
-    y += lineHeight + paragraphGap
-    checkAndAddPage()
-  }
-
-  // 6. Draw Body Paragraphs
-  if (obj.bodyParagraphs && obj.bodyParagraphs.length) {
-    obj.bodyParagraphs.forEach(p => {
-      if (p.trim()) {
-        drawRichText(p, marginLeft)
-        y += lineHeight + paragraphGap
-        checkAndAddPage()
-      }
-    })
-  }
-
-  // 7. Draw Closing Paragraph
-  if (obj.closingParagraph) {
-    drawRichText(obj.closingParagraph, marginLeft)
-    y += lineHeight + paragraphGap
-    checkAndAddPage()
-  }
-
-  // 8. Draw Sign-off
-  if (obj.signOff) {
-    y += paragraphGap / 2
-    checkAndAddPage()
-    drawRichText(obj.signOff, marginLeft)
-  }
-
-  // Set the output URL
-  const blob = doc.output('blob')
+  const blob = rendered.doc.output('blob')
   store.pdfBlob = blob
-  if (pdfBlobUrl.value) {
-    URL.revokeObjectURL(pdfBlobUrl.value)
-  }
+  if (pdfBlobUrl.value) URL.revokeObjectURL(pdfBlobUrl.value)
   pdfBlobUrl.value = URL.createObjectURL(blob)
-
-  if (shouldDownload) {
-    doc.save(`${cl.value.header.senderName || 'cover_letter'}.pdf`)
-  }
+  if (shouldDownload) rendered.doc.save(`${cl.value.header.senderName || 'cover_letter'}.pdf`)
 }
 
 function downloadPDF() {
   generatePDF(true)
 }
 
-let debounceTimeout: any = null
+let debounceTimeout: ReturnType<typeof setTimeout> | null = null
 function debouncedGeneratePDF() {
-  if (debounceTimeout) {
-    clearTimeout(debounceTimeout)
-  }
-  debounceTimeout = setTimeout(() => {
-    generatePDF()
-  }, 400)
+  if (debounceTimeout) clearTimeout(debounceTimeout)
+  debounceTimeout = setTimeout(() => generatePDF(), 400)
 }
 
-// Watchers
-watch(
-  [
-    cl,
-    sizeMultiplier,
-    selectedFont,
-    customFontName,
-    language,
-  ],
-  () => {
-    debouncedGeneratePDF()
-  },
-  { deep: true },
-)
-
+watch([cl, sizeMultiplier, selectedFont, customFontName, language], debouncedGeneratePDF, { deep: true })
 watch(
   () => store.downloadTrigger,
   () => {
-    if (store.activeWorkspace === 'cover-letter') {
-      downloadPDF()
-    }
+    if (store.activeWorkspace === 'cover-letter') downloadPDF()
   },
 )
 
-onMounted(() => {
-  setTimeout(() => {
-    generatePDF()
-  }, 200)
-})
-
+onMounted(() => setTimeout(() => generatePDF(), 200))
 onUnmounted(() => {
-  if (pdfBlobUrl.value) {
-    URL.revokeObjectURL(pdfBlobUrl.value)
-  }
+  if (pdfBlobUrl.value) URL.revokeObjectURL(pdfBlobUrl.value)
 })
 </script>
 

@@ -6,6 +6,8 @@ Coding agents with a shell can use the bundled JavaScript CLI:
 node <skill>/scripts/fynx-cv.mjs decode "<preview-link>"
 node <skill>/scripts/fynx-cv.mjs validate content.json
 node <skill>/scripts/fynx-cv.mjs create content.json --output cv.pdf
+node <skill>/scripts/fynx-cv.mjs create content.json --config config.json --output cv.pdf --cover-letter-output cover-letter.pdf
+node <skill>/scripts/fynx-cv.mjs create "<preview-link>" --output cv.pdf
 node <skill>/scripts/fynx-cv.mjs create content.json --config config.json --output cv.pdf
 node <skill>/scripts/fynx-cv.mjs create content.json --config config.json --font-regular ./fonts/Regular.ttf --font-bold ./fonts/Bold.ttf --output cv.pdf
 node <skill>/scripts/fynx-cv.mjs link content.json
@@ -15,6 +17,8 @@ node <skill>/scripts/fynx-cv.mjs audit content.json --jd job-description.txt
 ```
 
 `--config` is optional but, if present, must be complete. `audit` is a static heuristic and should be used when the user requests a quality/ATS review. It cannot verify truth. It checks project context, dates, technology lines and reverse-chronological order alongside ATS and bullet evidence. `link` and `share` create a short Worker preview URL, with a compressed offline fallback if the Worker is unavailable. The CLI accepts old combined JSON as a migration path.
+
+`create` accepts either a content JSON file or an existing Fynx CV preview link. For a preview link, it reads the stored CV and cover letter directly; use `--api` or `CV_EDITOR_SHARE_API_URL` for a non-default Share Worker. It renders the CV PDF and, when the data contains a non-empty `coverLetter`, a sibling `<cv-name>_Cover_Letter.pdf`. Use `--cover-letter-output` to choose another path. Both PDFs use the same `config.json` typography settings.
 
 The PDF renderer is shared with the website. To match the web preview exactly, render the same `content.json` and the same complete `config.json`; section order, project titles, company-role grouping and entry page breaks are read from content, while entry pagination is in `config.json`. With `sectionBreakWrap: false`, entries move whole to a fresh page when they fit on one page; entries taller than one page can split. Keep project names in the casing entered in the content file.
 

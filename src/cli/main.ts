@@ -1,9 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
 import { auditCv } from '@/utils/cvAudit'
+import { renderCoverLetterPdf } from '@/utils/pdf/renderCoverLetter'
 import { renderCv } from '@/utils/pdf/renderCv'
+import type { CoverLetterData } from '@/types/cv'
 import { normalizePayload, validatePayload } from './payload'
 import { validateFormatConfig, type CvFormatConfig } from './format'
 
@@ -11,12 +13,13 @@ const HELP = `Fynx CV CLI
 
 Usage:
   fynx-cv decode <preview-link>
-  fynx-cv validate <content.json> [--config <config.json>] [--json]
-  fynx-cv audit <content.json> [--config <config.json>] [--font-regular <font.ttf> --font-bold <font.ttf>] [--jd <job-description.txt>] [--json]
+  fynx-cv validate <content.json|preview-link> [--config <config.json>] [--json]
+  fynx-cv audit <content.json|preview-link> [--config <config.json>] [--font-regular <font.ttf> --font-bold <font.ttf>] [--jd <job-description.txt>] [--json]
   fynx-cv link <content.json> [--config <config.json>] [--base <url>] [--api <url>]
   fynx-cv share <content.json> [--config <config.json>] [--base <url>] [--api <url>]
-  fynx-cv create <content.json> [--config <config.json>] [--font-regular <font.ttf> --font-bold <font.ttf>] --output <cv.pdf>
+  fynx-cv create <content.json|preview-link> [--config <config.json>] [--font-regular <font.ttf> --font-bold <font.ttf>] --output <cv.pdf> [--cover-letter-output <letter.pdf>] [--api <url>]
 
+When content.json includes a written cover letter, create also renders a sibling *_Cover_Letter.pdf unless --cover-letter-output sets another path.
 The CLI validates structure and CV quality. Truth still comes from the fact bank used by the agent skill.`
 const DEFAULT_SHARE_API = 'https://cv-editor-share-worker.phambuinamphuong.workers.dev'
 
@@ -31,6 +34,23 @@ function jsonOutput(value: unknown) {
 
 async function readJson(path: string): Promise<unknown> {
   return JSON.parse(await readFile(resolve(path), 'utf8'))
+}
+
+function hasCoverLetterContent(letter?: CoverLetterData): letter is CoverLetterData {
+  return !!letter && Boolean(
+    letter.greeting?.trim()
+    || letter.openingParagraph?.trim()
+    || letter.bodyParagraphs?.some((paragraph) => paragraph.trim())
+    || letter.closingParagraph?.trim()
+    || letter.signOff?.trim(),
+  )
+}
+
+function defaultCoverLetterOutput(cvOutput: string) {
+  const output = resolve(cvOutput)
+  const extension = extname(output)
+  const stem = basename(output, extension)
+  return resolve(dirname(output), `${stem}_Cover_Letter.pdf`)
 }
 
 async function decodePreviewLink(link: string, api: string): Promise<unknown> {
@@ -121,13 +141,13 @@ async function main() {
   }
   if (!input) throw new Error(`Missing input JSON file.\n\n${HELP}`)
 
+  const api = option('--api') ?? process.env.CV_EDITOR_SHARE_API_URL ?? DEFAULT_SHARE_API
   if (command === 'decode') {
-    const api = option('--api') ?? process.env.CV_EDITOR_SHARE_API_URL ?? DEFAULT_SHARE_API
     jsonOutput(await decodePreviewLink(input, api))
     return
   }
 
-  const raw = await readJson(input)
+  const raw = /^https?:\/\//i.test(input) ? await decodePreviewLink(input, api) : await readJson(input)
   const configPath = option('--config')
   const suppliedConfig = configPath ? await readJson(configPath) : (raw as Record<string, unknown>).config
   const errors = [...validatePayload(raw), ...(suppliedConfig === undefined ? [] : validateFormatConfig(suppliedConfig))]
@@ -142,7 +162,6 @@ async function main() {
   const payload = normalizePayload(raw, suppliedConfig as CvFormatConfig | undefined)
   if (command === 'link') {
     const base = option('--base') ?? 'https://cv-editor.fynx.io.vn'
-    const api = option('--api') ?? process.env.CV_EDITOR_SHARE_API_URL ?? DEFAULT_SHARE_API
     try {
       const result = await createShortShareLink(payload, base, api)
       process.stdout.write(`${result.url}\n`)
@@ -156,7 +175,6 @@ async function main() {
 
   if (command === 'share') {
     const base = option('--base') ?? 'https://cv-editor.fynx.io.vn'
-    const api = option('--api') ?? process.env.CV_EDITOR_SHARE_API_URL ?? DEFAULT_SHARE_API
     try {
       const result = await createShortShareLink(payload, base, api)
       process.stdout.write(`${result.url}\n`)
@@ -233,8 +251,50 @@ async function main() {
   if (command === 'create') {
     const output = option('--output')
     if (!output) throw new Error('create requires --output <cv.pdf>')
-    await writeFile(resolve(output), Buffer.from(rendered.doc.output('arraybuffer')))
-    jsonOutput({ ok: true, output: resolve(output), pages: rendered.pages, fontFellBack: rendered.fontFellBack })
+    const outputPath = resolve(output)
+    const letterOutputOption = option('--cover-letter-output')
+    const includeCoverLetter = hasCoverLetterContent(payload.coverLetter)
+    const coverLetter = includeCoverLetter ? payload.coverLetter! : undefined
+    if (letterOutputOption && !includeCoverLetter) {
+      throw new Error('--cover-letter-output requires non-empty coverLetter content in content.json')
+    }
+    const letterOutput = includeCoverLetter
+      ? resolve(letterOutputOption ?? defaultCoverLetterOutput(outputPath))
+      : undefined
+    if (letterOutput === outputPath) throw new Error('CV and cover letter outputs must be different files')
+
+    await writeFile(outputPath, Buffer.from(rendered.doc.output('arraybuffer')))
+
+    const result: Record<string, unknown> = {
+      ok: true,
+      output: outputPath,
+      pages: rendered.pages,
+      fontFellBack: rendered.fontFellBack,
+    }
+    if (coverLetter && letterOutput) {
+      let letter = renderCoverLetterPdf({
+        coverLetter,
+        selectedFont: renderSelectedFont,
+        customFontName: payload.customFontName,
+        language: payload.language,
+        sizeMultiplier: payload.sizeMultiplier,
+      })
+      if (!letter.ok && (letter.needsFonts === 'notosans' || letter.needsFonts === 'garamond')) {
+        await loadPdfFonts(letter.needsFonts)
+        letter = renderCoverLetterPdf({
+          coverLetter,
+          selectedFont: renderSelectedFont,
+          customFontName: payload.customFontName,
+          language: payload.language,
+          sizeMultiplier: payload.sizeMultiplier,
+        })
+      }
+      if (!letter.ok) throw new Error(`CLI cover letter output cannot load embedded ${letter.needsFonts} fonts.`)
+      await writeFile(letterOutput, Buffer.from(letter.doc.output('arraybuffer')))
+      result.coverLetterOutput = letterOutput
+      result.coverLetterPages = letter.pages
+    }
+    jsonOutput(result)
     return
   }
 
