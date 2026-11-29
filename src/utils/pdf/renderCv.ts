@@ -8,7 +8,7 @@
  * - modern: the original layout. Left headings, justified bullets, grey dates, blue links.
  */
 import { jsPDF } from 'jspdf'
-import type { CVData, SectionKey, BulletChars, BulletPart, CvTemplate, AvatarStyle, ExperienceCompanyMode } from '@/types/cv'
+import type { CVData, SectionKey, BulletChars, BulletPart, CvTemplate, AvatarStyle, ExperienceCompanyMode, CustomSection } from '@/types/cv'
 import { DEFAULT_AVATAR_STYLE } from '@/types/cv'
 import { AVATAR_SIZES } from '@/utils/avatar'
 import { parseRichText, cleanUrl } from '@/utils/richText'
@@ -219,8 +219,7 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
     return tw(w.text)
   }
 
-  /** Wraps and draws rich words starting at baseline y. Leaves y on the baseline after the last line. */
-  function drawWords(words: Word[], x: number, maxW: number, lineH: number, size = L.body, justify = L.justify) {
+  function wrapWords(words: Word[], maxW: number, size = L.body): Word[][] {
     const lines: Word[][] = []
     let cur: Word[] = []
     let curW = 0
@@ -236,8 +235,15 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
       }
     }
     if (cur.length) lines.push(cur)
+    return lines
+  }
 
-    lines.forEach((line, li) => {
+  const measureWords = (words: Word[], maxW: number, lineH: number, size = L.body) =>
+    wrapWords(words, maxW, size).length * lineH
+
+  /** Wraps and draws rich words starting at baseline y. Leaves y on the baseline after the last line. */
+  function drawWords(words: Word[], x: number, maxW: number, lineH: number, size = L.body, justify = L.justify) {
+    wrapWords(words, maxW, size).forEach((line, li, lines) => {
       ensure(lineH * 0.3)
       const last = li === lines.length - 1
       const trimmed = line.map((w, i) => (i === line.length - 1 ? { ...w, text: w.text.trimEnd() } : w))
@@ -416,7 +422,7 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
     y += L.sectionGapAfter
   }
 
-  function bullets(parts: BulletPart[], indent = 0, levelOffset = 0, roleLabel = '') {
+  function prepareBullets(parts: BulletPart[], roleLabel = '') {
     const items = parts.map((part) => ({ ...part }))
     let roleBulletIndex = -1
     if (roleLabel) {
@@ -428,6 +434,30 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
         items.push({ id: `role-${roleLabel}`, type: 'l1', text: `**${roleLabel}**` })
       }
     }
+    return { items, roleBulletIndex }
+  }
+
+  function measureBullets(parts: BulletPart[], indent = 0, levelOffset = 0, roleLabel = '') {
+    const { items, roleBulletIndex } = prepareBullets(parts, roleLabel)
+    let height = items.some((part) => part.text.trim()) ? 2 : 0
+    items.forEach((part, index) => {
+      const text = part.text.trim()
+      if (!text) return
+      if (part.type === 'header') {
+        height += measureWords(richWords(text), width - indent, L.lineH)
+        return
+      }
+      const nestedOffset = roleBulletIndex >= 0 && index !== roleBulletIndex ? 1 : 0
+      const level = Math.min(3, (part.type === 'l3' ? 3 : part.type === 'l2' ? 2 : 1) + levelOffset + nestedOffset)
+      const x = left + indent + L.bulletIndent + (level - 1) * 12
+      const tx = x + L.bulletTextGap
+      height += measureWords(richWords(text), right - tx, L.bulletLineH)
+    })
+    return height
+  }
+
+  function bullets(parts: BulletPart[], indent = 0, levelOffset = 0, roleLabel = '') {
+    const { items, roleBulletIndex } = prepareBullets(parts, roleLabel)
     // A little air between the title/date lines and the content under them.
     if (items.some((p) => p.text.trim())) y += 2
     items.forEach((p, index) => {
@@ -462,6 +492,97 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
   const pageBreakBeforeEntry = (breakBefore?: boolean) => {
     if (breakBefore) startNewPage()
   }
+  const keepEntryTogether = (height: number) => {
+    if (o.sectionBreakWrap === false && y + height > bottom) startNewPage()
+  }
+  const keepSectionWithFirstEntry = (entryHeight: number) => {
+    const headingHeight = L.sectionGapBefore + L.sectionGapAfter
+    if (o.sectionBreakWrap === false && y + headingHeight + entryHeight > bottom) startNewPage()
+  }
+  function measureSplitLine(leftText: string, leftStyle: Style, rightText: string, rightStyle: Style = 'normal', indent = 0) {
+    setFont(rightStyle)
+    const rightWidth = rightText ? tw(rightText) + 12 : 0
+    return measureWords(richWords(leftText, leftStyle), width - rightWidth - indent, L.lineH)
+  }
+  function measureExperienceEntry(entry: CVData['experiences'][number], sameOrg: boolean, groupedContinuation: boolean) {
+    const company = entry.company.trim()
+    const position = entry.position.trim()
+    const location = entry.location.trim()
+    const dates = entry.dates.trim()
+    if (groupedContinuation) {
+      const roleLabel = [position, dates].filter(Boolean).join(' · ')
+      return measureBullets(entry.bullets, 0, 0, roleLabel) + 2
+    }
+    let height = 0
+    if (sameOrg) {
+      const title = o.template === 'harvard' && o.experienceHeaderStyle !== 'role-company' ? `*${position}*` : `**${position}**`
+      height += measureSplitLine(position ? title : '', 'normal', dates)
+    } else if (o.experienceHeaderStyle === 'one-line') {
+      const head = [company && `**${org(company)}**`, position && `**${position}**`].filter(Boolean).join('  |  ')
+      height += measureSplitLine(head, 'normal', dates)
+    } else if (o.experienceHeaderStyle === 'role-company') {
+      const head = [position && `**${position}**`, company].filter(Boolean).join(', ')
+      height += measureSplitLine(head + (location ? `, ${location}` : ''), 'normal', dates)
+    } else if (o.template === 'harvard') {
+      height += measureSplitLine(company ? `**${org(company)}**` : '', 'normal', location || dates)
+      if (position || location) height += measureSplitLine(position ? `*${position}*` : '', 'normal', location ? dates : '')
+    } else {
+      height += measureSplitLine(`**${org(company)}**${location ? `*, ${location}*` : ''}`, 'normal', dates)
+      if (position) height += measureSplitLine(`**${position}**`, 'normal', '')
+    }
+    return height + measureBullets(entry.bullets) + 2
+  }
+  function measureProjectEntry(project: CVData['projects'][number]) {
+    let height = 0
+    const title = project.projectName.trim()
+    const link = project.projectLink?.trim()
+    const display = link ? shortLink(link) : ''
+    setFont('normal', L.body - 0.5)
+    const linkWidth = display ? tw(display) : 0
+    if (project.dates?.trim()) {
+      height += measureSplitLine(`**${title}**`, 'normal', project.dates.trim())
+      if (display) height += measureWords(richWords(display), width, L.lineH)
+    } else if (display && linkWidth < width * 0.45) {
+      height += measureWords(richWords(`**${title}**`), width - linkWidth - 12, L.lineH)
+    } else {
+      height += measureWords(richWords(`**${title}**`), width, L.lineH)
+    }
+    if (project.overview?.trim()) height += measureWords(richWords(project.overview.trim()), width, L.lineH)
+    if (project.technologies?.trim()) {
+      height += measureBullets([{ id: 'project-technologies', type: 'l1', text: `**Technologies:** ${project.technologies.trim()}` }])
+    }
+    height += measureBullets(project.bullets)
+    return height + 2
+  }
+  function measureCustomEntry(entry: CustomSection['entries'][number], section: CustomSection) {
+    const company = entry.company.trim()
+    const position = entry.position.trim()
+    const location = entry.location.trim()
+    const dates = entry.dates.trim()
+    const style = section.experienceStyle ?? (section.preset ? 'hierarchy' : 'inherit')
+    let height = 0
+    if (style === 'hierarchy') {
+      const heading = [org(company), location].filter(Boolean).join(', ')
+      const companyDates = section.showCompanyDates === false ? '' : dates
+      height += measureSplitLine(heading ? `**${heading}**` : '', 'normal', companyDates)
+      if (section.showPosition && position) {
+        height += measureSplitLine(`*${position}*`, 'normal', section.showPositionDates ? entry.positionDates?.trim() || '' : '')
+      }
+    } else {
+      const headerStyle = style === 'inherit' ? o.experienceHeaderStyle : style
+      if (headerStyle === 'one-line') {
+        const head = [company && `**${org(company)}**`, position && `**${position}**`].filter(Boolean).join('  |  ')
+        height += measureSplitLine(head, 'normal', dates)
+      } else if (headerStyle === 'role-company') {
+        const head = [position && `**${position}**`, company].filter(Boolean).join(', ')
+        height += measureSplitLine(head + (location ? `, ${location}` : ''), 'normal', dates)
+      } else {
+        height += measureSplitLine(`**${org(company)}**${location ? `, ${location}` : ''}`, 'normal', dates)
+        if (position) height += measureSplitLine(`*${position}*`, 'normal', '')
+      }
+    }
+    return height + measureBullets(entry.bullets) + 2
+  }
 
   const renderers: Partial<Record<SectionKey, () => void>> = {
     summary() {
@@ -488,17 +609,21 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
       const rows = cv.experiences.filter((e) => e.company?.trim() || e.position?.trim() || e.bullets.length)
       if (!rows.length) return
       if (rows[0]?.pageBreakBefore) startNewPage()
+      keepSectionWithFirstEntry(measureExperienceEntry(rows[0]!, false, false))
       heading('experience', o.sectionBreakWrap === false ? 4 : 2)
       rows.forEach((e, i) => {
         const company = e.company.trim()
         const position = e.position.trim()
         const location = e.location.trim()
         const dates = e.dates.trim()
-        if (i > 0) pageBreakBeforeEntry(e.pageBreakBefore)
         // Consecutive roles at the same organization: print the organization once (Harvard convention).
         const sameOrg = i > 0 && !!company && rows[i - 1]!.company.trim().toLowerCase() === company.toLowerCase()
         const groupedContinuation = sameOrg && o.experienceCompanyMode === 'single-title'
-        if (i > 0) y += sameOrg ? (groupedContinuation ? 1 : 4) : L.entryGap
+        if (i > 0) {
+          pageBreakBeforeEntry(e.pageBreakBefore)
+          y += sameOrg ? (groupedContinuation ? 1 : 4) : L.entryGap
+          keepEntryTogether(measureExperienceEntry(e, sameOrg, groupedContinuation))
+        }
         ensure(L.lineH * 3)
         if (groupedContinuation) {
           const roleLabel = [position, dates].filter(Boolean).join(' · ')
@@ -532,10 +657,14 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
       const rows = cv.projects.filter((p) => p.projectName?.trim() || p.overview?.trim() || p.bullets.length)
       if (!rows.length) return
       if (rows[0]?.pageBreakBefore) startNewPage()
+      keepSectionWithFirstEntry(measureProjectEntry(rows[0]!))
       heading('projects', o.sectionBreakWrap === false ? 4 : 2)
       rows.forEach((p, i) => {
-        if (i > 0) y += L.entryGap
-        if (i > 0) pageBreakBeforeEntry(p.pageBreakBefore)
+        if (i > 0) {
+          pageBreakBeforeEntry(p.pageBreakBefore)
+          y += L.entryGap
+          keepEntryTogether(measureProjectEntry(p))
+        }
         ensure(L.lineH * (o.sectionBreakWrap === false ? 3 : 2))
         const link = p.projectLink?.trim()
         const display = link ? shortLink(link) : ''
@@ -629,6 +758,9 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
     const section = cv.customSections?.find((item) => `custom:${item.id}` === k)
     if (!section) return
     if (section.preset !== 'summary' && section.preset !== 'skills' && section.entries[0]?.pageBreakBefore) startNewPage()
+    if (section.preset !== 'summary' && section.preset !== 'skills' && section.entries[0]) {
+      keepSectionWithFirstEntry(measureCustomEntry(section.entries[0], section))
+    }
     heading(k, o.sectionBreakWrap === false ? 4 : 2)
     const preset = section.preset ?? 'experience'
     if (preset === 'summary') {
@@ -642,8 +774,11 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
     } else {
       const style = section.experienceStyle ?? (section.preset ? 'hierarchy' : 'inherit')
       section.entries.forEach((entry, index) => {
-        if (index > 0) y += L.entryGap
-        if (index > 0) pageBreakBeforeEntry(entry.pageBreakBefore)
+        if (index > 0) {
+          pageBreakBeforeEntry(entry.pageBreakBefore)
+          y += L.entryGap
+          keepEntryTogether(measureCustomEntry(entry, section))
+        }
         ensure(L.lineH * 3)
         const company = entry.company.trim()
         const position = entry.position.trim()

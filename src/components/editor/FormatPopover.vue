@@ -76,7 +76,10 @@ const experienceCompanyModes = computed(() => [
         </UFormField>
         <label class="flex items-start gap-2 text-sm">
           <input v-model="sectionBreakWrap" type="checkbox" class="mt-0.5" />
-          <span>{{ store.uiLanguage === 'Vietnamese' ? 'Cho phép tiêu đề section nằm riêng cuối trang' : 'Allow section headings to sit at the bottom of a page' }}</span>
+          <span>
+            <span class="block font-medium">{{ store.uiLanguage === 'Vietnamese' ? 'Cho phép entry tách qua trang' : 'Allow list entries to split across pages' }}</span>
+            <span class="mt-0.5 block text-xs text-dimmed">{{ store.uiLanguage === 'Vietnamese' ? 'Tắt để chuyển nguyên entry sang trang mới nếu entry vừa một trang; entry dài hơn một trang vẫn có thể tách.' : 'Turn off to move an entry whole when it fits on one page. Entries taller than a page can still split.' }}</span>
+          </span>
         </label>
         <UFormField :label="t('bullet_chars')">
           <div class="grid grid-cols-3 gap-2">

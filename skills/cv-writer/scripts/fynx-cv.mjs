@@ -287,23 +287,23 @@ function ee(e) {
 		detail: R("Vary openings: verb-first, outcome-first (\"Login time dropped from ~30s to ~5s after...\"), or context-first.", "Đổi cách mở câu: bắt đầu bằng động từ, bằng kết quả (\"Thời gian login giảm từ ~30s xuống ~5s sau khi...\"), hoặc bằng bối cảnh."),
 		quotes: H.map(([e, t]) => `${e} ×${t}`)
 	});
-	let U = p.toLowerCase(), W = _.filter((e) => U.includes(e));
-	W.length && i({
+	let U = p.toLowerCase(), te = _.filter((e) => U.includes(e));
+	te.length && i({
 		id: "slop-cliche",
-		severity: W.length >= 3 ? "major" : "minor",
+		severity: te.length >= 3 ? "major" : "minor",
 		category: "slop",
 		title: R("Generic buzzwords", "Từ sáo rỗng"),
 		detail: R("Each is fine once if a concrete fact sits next to it. Otherwise replace it with what you actually did.", "Mỗi từ chỉ chấp nhận được khi đi kèm dữ kiện cụ thể. Nếu không, thay bằng việc bạn thật sự đã làm."),
-		quotes: W
+		quotes: te
 	});
-	let te = v.filter((e) => c.some((t) => t.toLowerCase().includes(e)));
-	te.length && i({
+	let W = v.filter((e) => c.some((t) => t.toLowerCase().includes(e)));
+	W.length && i({
 		id: "slop-weak",
 		severity: "minor",
 		category: "slop",
 		title: R("Weak ownership verbs", "Động từ thể hiện vai trò mờ nhạt"),
 		detail: R("\"Supported\", \"helped\", \"involved in\" hide what you personally did. Name your part.", "\"Supported\", \"helped\", \"tham gia\" che mất phần bạn tự làm. Nêu rõ phần của bạn."),
-		quotes: te
+		quotes: W
 	});
 	let ne = (p.match(/—/g) || []).length;
 	if (ne >= 2 && i({
@@ -575,7 +575,7 @@ function ee(e) {
 }
 //#endregion
 //#region node_modules/fflate/esm/browser.js
-var H = Uint8Array, U = Uint16Array, W = Int32Array, te = new H([
+var H = Uint8Array, U = Uint16Array, te = Int32Array, W = new H([
 	0,
 	0,
 	0,
@@ -663,12 +663,12 @@ var H = Uint8Array, U = Uint16Array, W = Int32Array, te = new H([
 	15
 ]), ie = function(e, t) {
 	for (var n = new U(31), r = 0; r < 31; ++r) n[r] = t += 1 << e[r - 1];
-	for (var i = new W(n[30]), r = 1; r < 30; ++r) for (var a = n[r]; a < n[r + 1]; ++a) i[a] = a - n[r] << 5 | r;
+	for (var i = new te(n[30]), r = 1; r < 30; ++r) for (var a = n[r]; a < n[r + 1]; ++a) i[a] = a - n[r] << 5 | r;
 	return {
 		b: n,
 		r: i
 	};
-}, ae = ie(te, 2), oe = ae.b, G = ae.r;
+}, ae = ie(W, 2), oe = ae.b, G = ae.r;
 oe[28] = 258, G[258] = 28;
 var se = ie(ne, 0);
 se.b;
@@ -817,13 +817,13 @@ var me = /*#__PURE__*/ de(fe, 9, 0), he = /*#__PURE__*/ de(pe, 5, 0), ge = funct
 		var V = r[w];
 		if (V > 255) {
 			var B = V >> 18 & 31;
-			ye(t, u, M[B + 257]), u += N[B + 257], B > 7 && (ve(t, u, V >> 23 & 31), u += te[B]);
+			ye(t, u, M[B + 257]), u += N[B + 257], B > 7 && (ve(t, u, V >> 23 & 31), u += W[B]);
 			var ee = V & 31;
 			ye(t, u, P[ee]), u += F[ee], ee > 3 && (ye(t, u, V >> 5 & 8191), u += ne[ee]);
 		} else ye(t, u, M[V]), u += N[V];
 	}
 	return ye(t, u, M[256]), u + N[256];
-}, Ee = /*#__PURE__*/ new W([
+}, Ee = /*#__PURE__*/ new te([
 	65540,
 	131080,
 	131088,
@@ -839,7 +839,7 @@ var me = /*#__PURE__*/ de(fe, 9, 0), he = /*#__PURE__*/ de(pe, 5, 0), ge = funct
 		u && (c[0] = a.r >> 3);
 		for (var d = Ee[t - 1], f = d >> 13, p = d & 8191, m = (1 << n) - 1, h = a.p || new U(32768), g = a.h || new U(m + 1), _ = Math.ceil(n / 3), v = 2 * _, y = function(t) {
 			return (e[t] ^ e[t + 1] << _ ^ e[t + 2] << v) & m;
-		}, b = new W(25e3), x = new U(288), S = new U(32), C = 0, w = 0, T = a.i || 0, E = 0, D = a.w || 0, O = 0; T + 2 < o; ++T) {
+		}, b = new te(25e3), x = new U(288), S = new U(32), C = 0, w = 0, T = a.i || 0, E = 0, D = a.w || 0, O = 0; T + 2 < o; ++T) {
 			var k = y(T), A = T & 32767, j = g[k];
 			if (h[A] = j, g[k] = A, D <= T) {
 				var M = o - T;
@@ -865,7 +865,7 @@ var me = /*#__PURE__*/ de(fe, 9, 0), he = /*#__PURE__*/ de(pe, 5, 0), ge = funct
 				if (F) {
 					b[E++] = 268435456 | G[P] << 18 | ce[F];
 					var oe = G[P] & 31, se = ce[F] & 31;
-					w += te[oe] + ne[se], ++x[257 + oe], ++S[se], D = T + P, ++C;
+					w += W[oe] + ne[se], ++x[257 + oe], ++S[se], D = T + P, ++C;
 				} else b[E++] = e[T], ++x[e[T]];
 			}
 		}
@@ -3822,7 +3822,7 @@ function Z(t) {
 		return ("0" + parseInt(e)).slice(-2);
 	}, ee = m.__private__.padd2Hex = function(e) {
 		return ("00" + (e = e.toString())).substr(e.length);
-	}, H = 0, U = [], W = [], te = 0, ne = [], re = [], ie = !1, ae = W;
+	}, H = 0, U = [], te = [], W = 0, ne = [], re = [], ie = !1, ae = te;
 	m.__private__.setCustomOutputDestination = function(e) {
 		ie = !0, ae = e;
 	};
@@ -3830,10 +3830,10 @@ function Z(t) {
 		ie || (ae = e);
 	};
 	m.__private__.resetCustomOutputDestination = function() {
-		ie = !1, ae = W;
+		ie = !1, ae = te;
 	};
 	var G = m.__private__.out = function(e) {
-		return e = e.toString(), te += e.length + 1, ae.push(e), ae;
+		return e = e.toString(), W += e.length + 1, ae.push(e), ae;
 	}, se = m.__private__.write = function(e) {
 		return G(arguments.length === 1 ? e.toString() : Array.prototype.join.call(arguments, " "));
 	}, ce = m.__private__.getArrayBuffer = function(e) {
@@ -4167,10 +4167,10 @@ function Z(t) {
 		return We(e, !0), e;
 	}, Ue = m.__private__.newObjectDeferred = function() {
 		return H++, U[H] = function() {
-			return te;
+			return W;
 		}, H;
 	}, We = function(e, t) {
-		return t = typeof t == "boolean" && t, U[e] = te, t && G(e + " 0 obj"), e;
+		return t = typeof t == "boolean" && t, U[e] = W, t && G(e + " 0 obj"), e;
 	}, Ge = m.__private__.newAdditionalObject = function() {
 		var e = {
 			objId: Ue(),
@@ -4601,7 +4601,7 @@ function Z(t) {
 		for (var t = 1; t <= H; t++) typeof U[t] == "function" ? G((e + U[t]()).slice(-10) + " 00000 n ") : U[t] === void 0 ? G("0000000000 00000 n ") : G((e + U[t]).slice(-10) + " 00000 n ");
 	}, bt = m.__private__.buildDocument = function() {
 		var e;
-		H = 0, te = 0, W = [], U = [], ne = [], Ke = Ue(), qe = Ue(), oe(W), Ne.publish("buildDocument"), vt(), $e(), function() {
+		H = 0, W = 0, te = [], U = [], ne = [], Ke = Ue(), qe = Ue(), oe(te), Ne.publish("buildDocument"), vt(), $e(), function() {
 			Ne.publish("putAdditionalObjects");
 			for (var e = 0; e < ne.length; e++) {
 				var t = ne[e];
@@ -4620,8 +4620,8 @@ function Z(t) {
 			resourcesOid: qe,
 			objectOid: 2 ** 53 - 1
 		}), Ne.publish("postPutResources"), d !== null && (Tt.oid = He(), G("<<"), G("/Filter /Standard"), G("/V " + Tt.v), G("/R " + Tt.r), G("/U <" + Tt.toHexString(Tt.U) + ">"), G("/O <" + Tt.toHexString(Tt.O) + ">"), G("/P " + Tt.P), G(">>"), G("endobj")), ht(), gt();
-		var t = te;
-		return yt(), _t(), G("startxref"), G("" + t), G("%%EOF"), oe(re[B]), W.join("\n");
+		var t = W;
+		return yt(), _t(), G("startxref"), G("" + t), G("%%EOF"), oe(re[B]), te.join("\n");
 	}, xt = m.__private__.getBlob = function(e) {
 		return new Blob([ce(e)], { type: "application/pdf" });
 	}, St = function(e) {
@@ -4889,14 +4889,14 @@ function Z(t) {
 		}
 		var ee = V.usedRenderingMode === void 0 ? -1 : V.usedRenderingMode;
 		z === -1 ? ee !== -1 && (y += "0 Tr\n") : y += z + " Tr\n", z !== -1 && (V.usedRenderingMode = z), l = i.align || "left";
-		var H, U = K * S, W = g.internal.pageSize.getWidth(), te = we[ye];
+		var H, U = K * S, te = g.internal.pageSize.getWidth(), W = we[ye];
 		u = i.charSpace || rn, d = i.maxWidth || 0, f = Object.assign({
 			autoencode: !0,
 			noBOM: !0
 		}, i.flags);
 		var ne = [], re = function(e) {
 			return g.getStringUnitWidth(e, {
-				font: te,
+				font: W,
 				charSpace: u,
 				fontSize: K,
 				doKerning: !1
@@ -4923,8 +4923,8 @@ function Z(t) {
 			} else if (l === "left") {
 				t = [], P = s.length;
 				for (var le = 0; le < P; le++) t.push(s[le]);
-			} else if (l === "justify" && te.encoding === "Identity-H") {
-				t = [], P = s.length, d = d === 0 ? W : d;
+			} else if (l === "justify" && W.encoding === "Identity-H") {
+				t = [], P = s.length, d = d === 0 ? te : d;
 				for (var ue = 0, de = 0; de < P; de++) if (ie = de === 0 ? Xt(r) : -U, ae = de === 0 ? Yt(n) : ue, de < P - 1) {
 					var pe = A((d - H[de]) / (s[de].split(" ").length - 1)), me = s[de].split(" ");
 					t.push([
@@ -4956,7 +4956,7 @@ function Z(t) {
 				]);
 			} else {
 				if (l !== "justify") throw Error("Unrecognized alignment option, use \"left\", \"center\", \"right\" or \"justify\".");
-				for (t = [], P = s.length, d = d === 0 ? W : d, de = 0; de < P; de++) {
+				for (t = [], P = s.length, d = d === 0 ? te : d, de = 0; de < P; de++) {
 					ie = de === 0 ? Xt(r) : -U, ae = de === 0 ? Yt(n) : 0;
 					var _e = s[de].split(" ").length - 1, ve = _e > 0 ? (d - H[de]) / _e : 0;
 					de < P - 1 ? ne.push(T(A(ve))) : ne.push(0), t.push([
@@ -8909,9 +8909,9 @@ function Ec(e) {
 				n = e[f], r = e[f + 8], i = e[f + 16], a = e[f + 24], o = e[f + 32], s = e[f + 40], c = e[f + 48];
 				var N = n + (l = e[f + 56]), P = n - l, F = r + c, I = r - c, L = i + s, R = i - s, z = a + o, B = a - o, V = N + z, ee = N - z, H = F + L, U = F - L;
 				e[f] = V + H, e[f + 32] = V - H;
-				var W = .707106781 * (U + ee);
-				e[f + 16] = ee + W, e[f + 48] = ee - W;
-				var te = .382683433 * ((V = B + R) - (U = I + P)), ne = .5411961 * V + te, re = 1.306562965 * U + te, ie = .707106781 * (H = R + I), ae = P + ie, oe = P - ie;
+				var te = .707106781 * (U + ee);
+				e[f + 16] = ee + te, e[f + 48] = ee - te;
+				var W = .382683433 * ((V = B + R) - (U = I + P)), ne = .5411961 * V + W, re = 1.306562965 * U + W, ie = .707106781 * (H = R + I), ae = P + ie, oe = P - ie;
 				e[f + 40] = oe + ne, e[f + 24] = oe - ne, e[f + 8] = ae + re, e[f + 56] = ae - re, f++;
 			}
 			for (u = 0; u < 64; ++u) d = e[u] * t[u], p[u] = d > 0 ? d + .5 | 0 : d - .5 | 0;
@@ -9109,12 +9109,12 @@ function Ec(e) {
 		}(), F(65498), F(12), P(3), P(1), P(0), P(2), P(17), P(3), P(17), P(0), P(63), P(0);
 		var o = 0, d = 0, f = 0;
 		g = 0, _ = 7, this.encode.displayName = "_encode_";
-		for (var p, m, x, C, M, R, z, B, V, ee = e.data, H = e.width, U = e.height, W = 4 * H, te = 0; te < U;) {
-			for (p = 0; p < W;) {
-				for (M = W * te + p, z = -1, B = 0, V = 0; V < 64; V++) R = M + (B = V >> 3) * W + (z = 4 * (7 & V)), te + B >= U && (R -= W * (te + 1 + B - U)), p + z >= W && (R -= p + z - W + 4), m = ee[R++], x = ee[R++], C = ee[R++], v[V] = (S[m] + S[x + 256 | 0] + S[C + 512 | 0] >> 16) - 128, y[V] = (S[m + 768 | 0] + S[x + 1024 | 0] + S[C + 1280 | 0] >> 16) - 128, b[V] = (S[m + 1280 | 0] + S[x + 1536 | 0] + S[C + 1792 | 0] >> 16) - 128;
+		for (var p, m, x, C, M, R, z, B, V, ee = e.data, H = e.width, U = e.height, te = 4 * H, W = 0; W < U;) {
+			for (p = 0; p < te;) {
+				for (M = te * W + p, z = -1, B = 0, V = 0; V < 64; V++) R = M + (B = V >> 3) * te + (z = 4 * (7 & V)), W + B >= U && (R -= te * (W + 1 + B - U)), p + z >= te && (R -= p + z - te + 4), m = ee[R++], x = ee[R++], C = ee[R++], v[V] = (S[m] + S[x + 256 | 0] + S[C + 512 | 0] >> 16) - 128, y[V] = (S[m + 768 | 0] + S[x + 1024 | 0] + S[C + 1280 | 0] >> 16) - 128, b[V] = (S[m + 1280 | 0] + S[x + 1536 | 0] + S[C + 1792 | 0] >> 16) - 128;
 				o = I(v, l, o, t, r), d = I(y, u, d, n, i), f = I(b, u, f, n, i), p += 32;
 			}
-			te += 8;
+			W += 8;
 		}
 		if (_ >= 0) {
 			var ne = [];
@@ -9341,10 +9341,10 @@ function Oc(e) {
 		function U(e, t, n) {
 			return Math.abs(t - n) - Math.abs(e - n);
 		}
-		function W(e, t, n, r, i, a, o) {
+		function te(e, t, n, r, i, a, o) {
 			for (r = a[o - 1], n = 0; n < i; ++n) a[o + n] = r = R(e[t + n], r);
 		}
-		function te(e, t, n, r, i) {
+		function W(e, t, n, r, i) {
 			var a;
 			for (a = 0; a < n; ++a) {
 				var o = e[t + a], s = o >> 8 & 255, c = 16711935 & (c = (c = 16711935 & o) + ((s << 16) + s));
@@ -9510,7 +9510,7 @@ function Oc(e) {
 						break;
 					case 0:
 						var _ = f, v = p, y = u, b = l, x = (E = d).Ea;
-						_ == 0 && (Jn(m, h, null, null, 1, y, b), W(m, h + 1, 0, 0, x - 1, y, b + 1), h += x, b += x, ++_);
+						_ == 0 && (Jn(m, h, null, null, 1, y, b), te(m, h + 1, 0, 0, x - 1, y, b + 1), h += x, b += x, ++_);
 						for (var S = 1 << E.b, C = S - 1, w = L(x, E.b), T = E.K, E = E.w + (_ >> E.b) * w; _ < v;) {
 							var D = T, O = E, k = 1;
 							for (Yn(m, h, y, b - x, 1, y, b); k < x;) {
@@ -9674,7 +9674,7 @@ function Oc(e) {
 		}
 		function Pe() {
 			var t = new un();
-			return t == null ? null : (t.a = 0, t.xb = vi, K("Predictor", "VP8LPredictors"), K("Predictor", "VP8LPredictors_C"), K("PredictorAdd", "VP8LPredictorsAdd"), K("PredictorAdd", "VP8LPredictorsAdd_C"), Xn = te, nr = re, rr = ae, ir = oe, ar = G, or = se, sr = ce, e.VP8LMapColor32b = Qn, e.VP8LMapColor8b = er, t);
+			return t == null ? null : (t.a = 0, t.xb = vi, K("Predictor", "VP8LPredictors"), K("Predictor", "VP8LPredictors_C"), K("PredictorAdd", "VP8LPredictorsAdd"), K("PredictorAdd", "VP8LPredictorsAdd_C"), Xn = W, nr = re, rr = ae, ir = oe, ar = G, or = se, sr = ce, e.VP8LMapColor32b = Qn, e.VP8LMapColor8b = er, t);
 		}
 		function Fe(e, n, r, s, c) {
 			var l = 1, f = [e], m = [n], h = s.m, g = s.s, _ = null, v = 0;
@@ -9714,7 +9714,7 @@ function Oc(e) {
 				}
 				var H;
 				if (H = l) e: {
-					var U, W, te, ne = s, re = f, ie = m, ae = v, oe = r, G = ne.m, se = ne.s, ce = [null], le = 1, K = 0, ue = ni[ae];
+					var U, te, W, ne = s, re = f, ie = m, ae = v, oe = r, G = ne.m, se = ne.s, ce = [null], le = 1, K = 0, ue = ni[ae];
 					r: for (;;) {
 						if (oe && y(G, 1)) {
 							var de = y(G, 3) + 2, fe = L(re, de), pe = L(ie, de), me = fe * pe;
@@ -9725,9 +9725,9 @@ function Oc(e) {
 							}
 						}
 						if (G.h) break r;
-						for (W = 0; 5 > W; ++W) {
-							var ge = Qr[W];
-							!W && 0 < ae && (ge += 1 << ae), K < ge && (K = ge);
+						for (te = 0; 5 > te; ++te) {
+							var ge = Qr[te];
+							!te && 0 < ae && (ge += 1 << ae), K < ge && (K = ge);
 						}
 						var _e = o(le * ue, d), ve = le, ye = o(ve, p);
 						if (ye == null) var be = null;
@@ -9738,12 +9738,12 @@ function Oc(e) {
 							break r;
 						}
 						var Se = _e;
-						for (U = te = 0; U < le; ++U) {
+						for (U = W = 0; U < le; ++U) {
 							var Ce = be[U], we = Ce.G, Te = Ce.H, De = 0, Oe = 1, ke = 0;
-							for (W = 0; 5 > W; ++W) {
-								ge = Qr[W], we[W] = Se, Te[W] = te, !W && 0 < ae && (ge += 1 << ae);
+							for (te = 0; 5 > te; ++te) {
+								ge = Qr[te], we[te] = Se, Te[te] = W, !te && 0 < ae && (ge += 1 << ae);
 								n: {
-									var Ae, je = ge, Me = ne, Pe = xe, Ie = Se, Le = te, J = 0, Re = Me.m, ze = y(Re, 1);
+									var Ae, je = ge, Me = ne, Pe = xe, Ie = Se, Le = W, J = 0, Re = Me.m, ze = y(Re, 1);
 									if (i(Pe, 0, 0, je), ze) {
 										var Be = y(Re, 1) + 1, Ve = y(Re, y(Re, 1) == 0 ? 1 : 8);
 										Pe[Ve] = 1, Be == 2 && (Pe[Ve = y(Re, 8)] = 1);
@@ -9781,7 +9781,7 @@ function Oc(e) {
 									(He &&= !Re.h) && (J = u(Ie, Le, 8, Pe, je)), He && J != 0 ? Ge = J : (Me.a = 3, Ge = 0);
 								}
 								if (Ge == 0) break r;
-								if (Oe && $r[W] == 1 && (Oe = Se[te].g == 0), De += Se[te].g, te += Ge, 3 >= W) {
+								if (Oe && $r[te] == 1 && (Oe = Se[W].g == 0), De += Se[W].g, W += Ge, 3 >= te) {
 									var lt, ut = xe[0];
 									for (lt = 1; lt < ge; ++lt) xe[lt] > ut && (ut = xe[lt]);
 									ke += ut;
@@ -10975,7 +10975,7 @@ function Oc(e) {
 			return (H((e = V(e, t[n + 0])) >> 24 & 255, r >> 24 & 255) << 24 | H(e >> 16 & 255, r >> 16 & 255) << 16 | H(e >> 8 & 255, r >> 8 & 255) << 8 | H(255 & e, 255 & r)) >>> 0;
 		};
 		var Jn = e.PredictorAdd0;
-		e.PredictorAdd1 = W, z("Predictor2", "PredictorAdd2"), z("Predictor3", "PredictorAdd3"), z("Predictor4", "PredictorAdd4"), z("Predictor5", "PredictorAdd5"), z("Predictor6", "PredictorAdd6"), z("Predictor7", "PredictorAdd7"), z("Predictor8", "PredictorAdd8"), z("Predictor9", "PredictorAdd9"), z("Predictor10", "PredictorAdd10"), z("Predictor11", "PredictorAdd11"), z("Predictor12", "PredictorAdd12"), z("Predictor13", "PredictorAdd13");
+		e.PredictorAdd1 = te, z("Predictor2", "PredictorAdd2"), z("Predictor3", "PredictorAdd3"), z("Predictor4", "PredictorAdd4"), z("Predictor5", "PredictorAdd5"), z("Predictor6", "PredictorAdd6"), z("Predictor7", "PredictorAdd7"), z("Predictor8", "PredictorAdd8"), z("Predictor9", "PredictorAdd9"), z("Predictor10", "PredictorAdd10"), z("Predictor11", "PredictorAdd11"), z("Predictor12", "PredictorAdd12"), z("Predictor13", "PredictorAdd13");
 		var Yn = e.PredictorAdd2;
 		ie("ColorIndexInverseTransform", "MapARGB", "32b", function(e) {
 			return e >> 8 & 255;
@@ -18498,7 +18498,7 @@ var Ic = function() {
 		e.pos = u;
 	}
 	return e.encode = function(e, t) {
-		var n, r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, v, y, b, x, S, C, w, T, E, D, O, k, A, j, M, N, P, F, I, L, R, z, B, V, ee, H, U, W, te, ne;
+		var n, r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, v, y, b, x, S, C, w, T, E, D, O, k, A, j, M, N, P, F, I, L, R, z, B, V, ee, H, U, te, W, ne;
 		switch (k = new Mc(), a = Object.keys(e).sort(function(e, t) {
 			return e - t;
 		}), t) {
@@ -18531,8 +18531,8 @@ var Ic = function() {
 				}
 				for (k.writeUInt16(3), k.writeUInt16(1), k.writeUInt32(12), k.writeUInt16(4), k.writeUInt16(16 + 8 * w + 2 * f.length), k.writeUInt16(0), k.writeUInt16(T), k.writeUInt16(C), k.writeUInt16(d), k.writeUInt16(S), ee = 0, L = u.length; ee < L; ee++) r = u[ee], k.writeUInt16(r);
 				for (k.writeUInt16(0), H = 0, R = D.length; H < R; H++) r = D[H], k.writeUInt16(r);
-				for (W = 0, z = s.length; W < z; W++) o = s[W], k.writeUInt16(o);
-				for (te = 0, B = x.length; te < B; te++) y = x[te], k.writeUInt16(y);
+				for (te = 0, z = s.length; te < z; te++) o = s[te], k.writeUInt16(o);
+				for (W = 0, B = x.length; W < B; W++) y = x[W], k.writeUInt16(y);
 				for (ne = 0, V = f.length; ne < V; ne++) m = f[ne], k.writeUInt16(m);
 				return {
 					charMap: n,
@@ -19099,19 +19099,23 @@ function hl(e) {
 	}, y = (e, t, n) => o.text(e, t - v(e), n), b = (e, t, n) => o.text(e, t - v(e) / 2, n), x = (e) => o.setTextColor(e), S = (e) => {
 		p + e > f && (o.addPage("a4", "p"), p = a.top + a.body);
 	}, C = (e, t) => (g(e.style, t), v(e.text));
-	function w(e, t, n, r, i = a.body, s = a.justify) {
-		let c = [], l = [], u = 0;
-		for (let t of e) {
-			let e = C(t, i);
-			l.length && u + C({
-				...t,
-				text: t.text.trimEnd()
-			}, i) > n ? (c.push(l), l = [{
-				...t,
-				text: t.text.trimStart()
-			}], u = C(l[0], i)) : (l.push(t), u += e);
+	function w(e, t, n = a.body) {
+		let r = [], i = [], o = 0;
+		for (let a of e) {
+			let e = C(a, n);
+			i.length && o + C({
+				...a,
+				text: a.text.trimEnd()
+			}, n) > t ? (r.push(i), i = [{
+				...a,
+				text: a.text.trimStart()
+			}], o = C(i[0], n)) : (i.push(a), o += e);
 		}
-		l.length && c.push(l), c.forEach((e, a) => {
+		return i.length && r.push(i), r;
+	}
+	let T = (e, t, n, r = a.body) => w(e, t, r).length * n;
+	function E(e, t, n, r, i = a.body, s = a.justify) {
+		w(e, n, i).forEach((e, a, c) => {
 			S(r * .3);
 			let l = a === c.length - 1, u = e.map((t, n) => n === e.length - 1 ? {
 				...t,
@@ -19124,74 +19128,94 @@ function hl(e) {
 			}), p += r;
 		});
 	}
-	function T(e, t, n, r = "normal", i = 0) {
+	function D(e, t, n, r = "normal", i = 0) {
 		S(a.lineH), g(r);
 		let o = n ? v(n) + 12 : 0;
-		n && (x(a.muted), y(n, u, p), x("#000000")), w(fl(e, t), l + i, d - o - i, a.lineH, a.body, !1);
+		n && (x(a.muted), y(n, u, p), x("#000000")), E(fl(e, t), l + i, d - o - i, a.lineH, a.body, !1);
 	}
-	let E = [];
+	let O = [];
 	[
 		t.location,
 		t.email,
 		t.phone
-	].forEach((e) => e?.trim() && E.push({ text: e.trim() })), t.email?.trim() && (E[E.findIndex((e) => e.text === t.email.trim())].url = `mailto:${t.email.trim()}`), [
+	].forEach((e) => e?.trim() && O.push({ text: e.trim() })), t.email?.trim() && (O[O.findIndex((e) => e.text === t.email.trim())].url = `mailto:${t.email.trim()}`), [
 		[t.github, t.github_placeholder],
 		[t.website, t.website_placeholder],
 		[t.linkedin, t.linkedin_placeholder]
 	].forEach(([e, t]) => {
-		(e?.trim() || t?.trim()) && E.push({
+		(e?.trim() || t?.trim()) && O.push({
 			text: (t || pl(e || "")).trim(),
 			url: e ? nl(e.trim()) : void 0
 		});
 	});
-	let D = e.template === "harvard" ? a.body - .5 : Math.max(9, Math.round(a.body * .9)), O = e.avatarStyle ?? Qc, k = !!t.profileImage, A = tl[O.size] ?? tl.md, j = p - 6, M = l, N = d, P = !0;
-	k && O.position === "left" ? (M = l + A + 14, N = u - M, P = !1) : k && O.position === "right" && (N = d - A - 14, P = !1);
-	function F(e, n) {
+	let k = e.template === "harvard" ? a.body - .5 : Math.max(9, Math.round(a.body * .9)), A = e.avatarStyle ?? Qc, j = !!t.profileImage, M = tl[A.size] ?? tl.md, N = p - 6, P = l, F = d, I = !0;
+	j && A.position === "left" ? (P = l + M + 14, F = u - P, I = !1) : j && A.position === "right" && (F = d - M - 14, I = !1);
+	function L(e, n) {
 		try {
 			let r = t.profileImage, i = o.getImageProperties(r);
-			o.saveGraphicsState(), O.shape === "circle" ? o.circle(e + A / 2, n + A / 2, A / 2, null) : O.shape === "rounded" ? o.roundedRect(e, n, A, A, A * .16, A * .16, null) : o.rect(e, n, A, A, null), o.clip(), o.discardPath();
-			let a = O.fit === "contain" ? Math.min(A / i.width, A / i.height) : Math.max(A / i.width, A / i.height), s = i.width * a, c = i.height * a;
-			o.addImage(r, i.fileType || "JPEG", e + (A - s) / 2, n + (A - c) / 2, s, c, "avatar", "MEDIUM"), o.restoreGraphicsState();
+			o.saveGraphicsState(), A.shape === "circle" ? o.circle(e + M / 2, n + M / 2, M / 2, null) : A.shape === "rounded" ? o.roundedRect(e, n, M, M, M * .16, M * .16, null) : o.rect(e, n, M, M, null), o.clip(), o.discardPath();
+			let a = A.fit === "contain" ? Math.min(M / i.width, M / i.height) : Math.max(M / i.width, M / i.height), s = i.width * a, c = i.height * a;
+			o.addImage(r, i.fileType || "JPEG", e + (M - s) / 2, n + (M - c) / 2, s, c, "avatar", "MEDIUM"), o.restoreGraphicsState();
 		} catch (e) {
 			console.error("Profile image failed to render:", e);
 		}
 	}
-	k && (O.position === "center" ? (F(s / 2 - A / 2, j), p = j + A + 6) : F(O.position === "right" ? u - A : l, j)), p += a.nameSize * .55, g("bold", a.nameSize), P ? b(t.name || "Your Name", s / 2, p) : o.text(t.name || "Your Name", M, p), p += a.nameSize * .5 + D * .9, g("normal", D);
-	let I = v(" | "), L = [[]], R = 0;
-	E.forEach((e) => {
-		let t = v(e.text), n = L[L.length - 1];
-		n.length && R + I + t > N ? (L.push([{
+	j && (A.position === "center" ? (L(s / 2 - M / 2, N), p = N + M + 6) : L(A.position === "right" ? u - M : l, N)), p += a.nameSize * .55, g("bold", a.nameSize), I ? b(t.name || "Your Name", s / 2, p) : o.text(t.name || "Your Name", P, p), p += a.nameSize * .5 + k * .9, g("normal", k);
+	let R = v(" | "), z = [[]], B = 0;
+	O.forEach((e) => {
+		let t = v(e.text), n = z[z.length - 1];
+		n.length && B + R + t > F ? (z.push([{
 			...e,
 			w: t
-		}]), R = t) : (R += (n.length ? I : 0) + t, n.push({
+		}]), B = t) : (B += (n.length ? R : 0) + t, n.push({
 			...e,
 			w: t
 		}));
-	}), L.forEach((t) => {
+	}), z.forEach((t) => {
 		if (!t.length) return;
-		let n = t.reduce((e, t) => e + t.w, 0) + I * (t.length - 1), r = P ? s / 2 - n / 2 : M;
+		let n = t.reduce((e, t) => e + t.w, 0) + R * (t.length - 1), r = I ? s / 2 - n / 2 : P;
 		t.forEach((t, n) => {
-			n > 0 && (x(a.muted), o.text(" | ", r, p), r += I);
+			n > 0 && (x(a.muted), o.text(" | ", r, p), r += R);
 			let i = t.url && !t.url.startsWith("mailto:");
-			x(i ? a.linkColor : a.muted), o.text(t.text, r, p), t.url && (o.link(r, p - D * .8, t.w, D, { url: t.url }), i && e.template === "modern" && (o.setDrawColor(a.linkColor), o.setLineWidth(.4), o.line(r, p + 1, r + t.w, p + 1), o.setDrawColor("#000000"))), r += t.w;
-		}), x("#000000"), p += D * 1.3;
-	}), k && O.position !== "center" && (p = Math.max(p, j + A + 8)), p += 2;
-	function z(n, r = 2) {
+			x(i ? a.linkColor : a.muted), o.text(t.text, r, p), t.url && (o.link(r, p - k * .8, t.w, k, { url: t.url }), i && e.template === "modern" && (o.setDrawColor(a.linkColor), o.setLineWidth(.4), o.line(r, p + 1, r + t.w, p + 1), o.setDrawColor("#000000"))), r += t.w;
+		}), x("#000000"), p += k * 1.3;
+	}), j && A.position !== "center" && (p = Math.max(p, N + M + 8)), p += 2;
+	function V(n, r = 2) {
 		p += a.sectionGapBefore, S(a.sectionGapAfter + a.lineH * r), g("bold", a.headingSize);
 		let i = e.sectionLabels[n] || t.customSections?.find((e) => `custom:${e.id}` === n)?.title || n, c = a.headingUpper ? i.toUpperCase() : i;
 		a.headingCentered ? b(c, s / 2, p) : o.text(c, l, p), o.setDrawColor("#000000"), o.setLineWidth(e.template === "harvard" ? .6 : 1), o.line(l, p + 4, u, p + 4), p += a.sectionGapAfter;
 	}
-	function B(t, n = 0, i = 0, s = "") {
-		let c = t.map((e) => ({ ...e })), f = -1;
-		s && (f = c.findIndex((e) => e.type !== "header" && e.text.trim()), f >= 0 ? c[f].text = `**${s}:** ${c[f].text}` : (f = c.length, c.push({
-			id: `role-${s}`,
+	function ee(e, t = "") {
+		let n = e.map((e) => ({ ...e })), r = -1;
+		return t && (r = n.findIndex((e) => e.type !== "header" && e.text.trim()), r >= 0 ? n[r].text = `**${t}:** ${n[r].text}` : (r = n.length, n.push({
+			id: `role-${t}`,
 			type: "l1",
-			text: `**${s}**`
-		}))), c.some((e) => e.text.trim()) && (p += 2), c.forEach((t, s) => {
+			text: `**${t}**`
+		}))), {
+			items: n,
+			roleBulletIndex: r
+		};
+	}
+	function H(e, t = 0, n = 0, r = "") {
+		let { items: i, roleBulletIndex: o } = ee(e, r), s = i.some((e) => e.text.trim()) ? 2 : 0;
+		return i.forEach((e, r) => {
+			let i = e.text.trim();
+			if (!i) return;
+			if (e.type === "header") {
+				s += T(fl(i), d - t, a.lineH);
+				return;
+			}
+			let c = +(o >= 0 && r !== o), f = Math.min(3, (e.type === "l3" ? 3 : e.type === "l2" ? 2 : 1) + n + c), p = l + t + a.bulletIndent + (f - 1) * 12 + a.bulletTextGap;
+			s += T(fl(i), u - p, a.bulletLineH);
+		}), s;
+	}
+	function U(t, n = 0, i = 0, s = "") {
+		let { items: c, roleBulletIndex: f } = ee(t, s);
+		c.some((e) => e.text.trim()) && (p += 2), c.forEach((t, s) => {
 			let c = t.text.trim();
 			if (!c) return;
 			if (t.type === "header") {
-				w(fl(c), l + n, d - n, a.lineH, a.body, !1);
+				E(fl(c), l + n, d - n, a.lineH, a.body, !1);
 				return;
 			}
 			let m = +(f >= 0 && s !== f), h = Math.min(3, (t.type === "l3" ? 3 : t.type === "l2" ? 2 : 1) + i + m), _ = (h === 1 ? e.bulletChars.l1 : h === 2 ? e.bulletChars.l2 : e.bulletChars.l3) || "•";
@@ -19203,123 +19227,178 @@ function hl(e) {
 			let v = l + n + a.bulletIndent + (h - 1) * 12;
 			S(a.bulletLineH), g("normal"), o.text(_, v, p);
 			let y = v + a.bulletTextGap;
-			w(fl(c), y, u - y, a.bulletLineH);
+			E(fl(c), y, u - y, a.bulletLineH);
 		});
 	}
-	let V = (t) => !e.disabledSections.includes(t), ee = (e) => a.uppercaseOrg ? e.toUpperCase() : e, H = () => {
+	let te = (t) => !e.disabledSections.includes(t), W = (e) => a.uppercaseOrg ? e.toUpperCase() : e, ne = () => {
 		p <= a.top + a.body || (o.addPage("a4", "p"), p = a.top + a.body);
-	}, U = (e) => {
-		e && H();
-	}, W = {
+	}, re = (e) => {
+		e && ne();
+	}, ie = (t) => {
+		e.sectionBreakWrap === !1 && p + t > f && ne();
+	}, ae = (t) => {
+		let n = a.sectionGapBefore + a.sectionGapAfter;
+		e.sectionBreakWrap === !1 && p + n + t > f && ne();
+	};
+	function oe(e, t, n, r = "normal", i = 0) {
+		g(r);
+		let o = n ? v(n) + 12 : 0;
+		return T(fl(e, t), d - o - i, a.lineH);
+	}
+	function G(t, n, r) {
+		let i = t.company.trim(), a = t.position.trim(), o = t.location.trim(), s = t.dates.trim();
+		if (r) {
+			let e = [a, s].filter(Boolean).join(" · ");
+			return H(t.bullets, 0, 0, e) + 2;
+		}
+		let c = 0;
+		if (n) {
+			let t = e.template === "harvard" && e.experienceHeaderStyle !== "role-company" ? `*${a}*` : `**${a}**`;
+			c += oe(a ? t : "", "normal", s);
+		} else if (e.experienceHeaderStyle === "one-line") {
+			let e = [i && `**${W(i)}**`, a && `**${a}**`].filter(Boolean).join("  |  ");
+			c += oe(e, "normal", s);
+		} else if (e.experienceHeaderStyle === "role-company") {
+			let e = [a && `**${a}**`, i].filter(Boolean).join(", ");
+			c += oe(e + (o ? `, ${o}` : ""), "normal", s);
+		} else e.template === "harvard" ? (c += oe(i ? `**${W(i)}**` : "", "normal", o || s), (a || o) && (c += oe(a ? `*${a}*` : "", "normal", o ? s : ""))) : (c += oe(`**${W(i)}**${o ? `*, ${o}*` : ""}`, "normal", s), a && (c += oe(`**${a}**`, "normal", "")));
+		return c + H(t.bullets) + 2;
+	}
+	function se(e) {
+		let t = 0, n = e.projectName.trim(), r = e.projectLink?.trim(), i = r ? pl(r) : "";
+		g("normal", a.body - .5);
+		let o = i ? v(i) : 0;
+		return e.dates?.trim() ? (t += oe(`**${n}**`, "normal", e.dates.trim()), i && (t += T(fl(i), d, a.lineH))) : i && o < d * .45 ? t += T(fl(`**${n}**`), d - o - 12, a.lineH) : t += T(fl(`**${n}**`), d, a.lineH), e.overview?.trim() && (t += T(fl(e.overview.trim()), d, a.lineH)), e.technologies?.trim() && (t += H([{
+			id: "project-technologies",
+			type: "l1",
+			text: `**Technologies:** ${e.technologies.trim()}`
+		}])), t += H(e.bullets), t + 2;
+	}
+	function ce(t, n) {
+		let r = t.company.trim(), i = t.position.trim(), a = t.location.trim(), o = t.dates.trim(), s = n.experienceStyle ?? (n.preset ? "hierarchy" : "inherit"), c = 0;
+		if (s === "hierarchy") {
+			let e = [W(r), a].filter(Boolean).join(", "), s = n.showCompanyDates === !1 ? "" : o;
+			c += oe(e ? `**${e}**` : "", "normal", s), n.showPosition && i && (c += oe(`*${i}*`, "normal", n.showPositionDates && t.positionDates?.trim() || ""));
+		} else {
+			let t = s === "inherit" ? e.experienceHeaderStyle : s;
+			if (t === "one-line") {
+				let e = [r && `**${W(r)}**`, i && `**${i}**`].filter(Boolean).join("  |  ");
+				c += oe(e, "normal", o);
+			} else if (t === "role-company") {
+				let e = [i && `**${i}**`, r].filter(Boolean).join(", ");
+				c += oe(e + (a ? `, ${a}` : ""), "normal", o);
+			} else c += oe(`**${W(r)}**${a ? `, ${a}` : ""}`, "normal", o), i && (c += oe(`*${i}*`, "normal", ""));
+		}
+		return c + H(t.bullets) + 2;
+	}
+	let le = {
 		summary() {
-			t.summary?.trim() && (z("summary"), w(fl(t.summary.trim()), l, d, a.lineH));
+			t.summary?.trim() && (V("summary"), E(fl(t.summary.trim()), l, d, a.lineH));
 		},
 		objective() {
-			t.objective?.trim() && (z("objective"), w(fl(t.objective.trim()), l, d, a.lineH));
+			t.objective?.trim() && (V("objective"), E(fl(t.objective.trim()), l, d, a.lineH));
 		},
 		skills() {
 			let e = t.skills.filter((e) => e.skill?.trim() || e.description?.trim());
-			e.length && (z("skills"), e.forEach((e) => {
+			e.length && (V("skills"), e.forEach((e) => {
 				let t = e.skill.trim();
-				w(fl(t ? `**${t}:** ${e.description.trim()}` : e.description.trim()), l, d, a.lineH, a.body, !1);
+				E(fl(t ? `**${t}:** ${e.description.trim()}` : e.description.trim()), l, d, a.lineH, a.body, !1);
 			}));
 		},
 		experience() {
 			let n = t.experiences.filter((e) => e.company?.trim() || e.position?.trim() || e.bullets.length);
-			n.length && (n[0]?.pageBreakBefore && H(), z("experience", e.sectionBreakWrap === !1 ? 4 : 2), n.forEach((t, r) => {
-				let i = t.company.trim(), o = t.position.trim(), s = t.location.trim(), c = t.dates.trim();
-				r > 0 && U(t.pageBreakBefore);
-				let l = r > 0 && !!i && n[r - 1].company.trim().toLowerCase() === i.toLowerCase(), u = l && e.experienceCompanyMode === "single-title";
-				if (r > 0 && (p += l ? u ? 1 : 4 : a.entryGap), S(a.lineH * 3), u) {
+			n.length && (n[0]?.pageBreakBefore && ne(), ae(G(n[0], !1, !1)), V("experience", e.sectionBreakWrap === !1 ? 4 : 2), n.forEach((t, r) => {
+				let i = t.company.trim(), o = t.position.trim(), s = t.location.trim(), c = t.dates.trim(), l = r > 0 && !!i && n[r - 1].company.trim().toLowerCase() === i.toLowerCase(), u = l && e.experienceCompanyMode === "single-title";
+				if (r > 0 && (re(t.pageBreakBefore), p += l ? u ? 1 : 4 : a.entryGap, ie(G(t, l, u))), S(a.lineH * 3), u) {
 					let e = [o, c].filter(Boolean).join(" · ");
-					B(t.bullets, 0, 0, e);
+					U(t.bullets, 0, 0, e);
 					return;
 				}
 				if (l) {
 					let n = e.template === "harvard" && e.experienceHeaderStyle !== "role-company" ? `*${o}*` : `**${o}**`;
-					T(o ? n : "", "normal", c), B(t.bullets);
+					D(o ? n : "", "normal", c), U(t.bullets);
 					return;
 				}
-				e.experienceHeaderStyle === "one-line" ? T([i && `**${ee(i)}**`, o && `**${o}**`].filter(Boolean).join("  |  "), "normal", c) : e.experienceHeaderStyle === "role-company" ? T([o && `**${o}**`, i].filter(Boolean).join(", ") + (s ? `, ${s}` : ""), "normal", c) : e.template === "harvard" ? (T(i ? `**${ee(i)}**` : "", "normal", s || c), (o || s) && T(o ? `*${o}*` : "", "normal", s ? c : "")) : (T(`**${ee(i)}**${s ? `*, ${s}*` : ""}`, "normal", c), o && T(`**${o}**`, "normal", "")), B(t.bullets);
+				e.experienceHeaderStyle === "one-line" ? D([i && `**${W(i)}**`, o && `**${o}**`].filter(Boolean).join("  |  "), "normal", c) : e.experienceHeaderStyle === "role-company" ? D([o && `**${o}**`, i].filter(Boolean).join(", ") + (s ? `, ${s}` : ""), "normal", c) : e.template === "harvard" ? (D(i ? `**${W(i)}**` : "", "normal", s || c), (o || s) && D(o ? `*${o}*` : "", "normal", s ? c : "")) : (D(`**${W(i)}**${s ? `*, ${s}*` : ""}`, "normal", c), o && D(`**${o}**`, "normal", "")), U(t.bullets);
 			}));
 		},
 		projects() {
 			let n = t.projects.filter((e) => e.projectName?.trim() || e.overview?.trim() || e.bullets.length);
-			n.length && (n[0]?.pageBreakBefore && H(), z("projects", e.sectionBreakWrap === !1 ? 4 : 2), n.forEach((t, n) => {
-				n > 0 && (p += a.entryGap), n > 0 && U(t.pageBreakBefore), S(a.lineH * (e.sectionBreakWrap === !1 ? 3 : 2));
+			n.length && (n[0]?.pageBreakBefore && ne(), ae(se(n[0])), V("projects", e.sectionBreakWrap === !1 ? 4 : 2), n.forEach((t, n) => {
+				n > 0 && (re(t.pageBreakBefore), p += a.entryGap, ie(se(t))), S(a.lineH * (e.sectionBreakWrap === !1 ? 3 : 2));
 				let r = t.projectLink?.trim(), i = r ? pl(r) : "";
 				g("normal", a.body - .5);
 				let s = i ? v(i) : 0;
 				if (t.dates?.trim()) {
-					if (T(`**${t.projectName.trim()}**`, "normal", t.dates.trim()), i) {
+					if (D(`**${t.projectName.trim()}**`, "normal", t.dates.trim()), i) {
 						let e = p;
-						w(fl(i), l, d, a.lineH, a.body, !1), o.link(l, e - a.body * .8, Math.min(d, v(i)), a.body, { url: nl(r) });
+						E(fl(i), l, d, a.lineH, a.body, !1), o.link(l, e - a.body * .8, Math.min(d, v(i)), a.body, { url: nl(r) });
 					}
-				} else i && s < d * .45 ? (x(a.linkColor), y(i, u, p), o.link(u - s, p - a.body * .8, s, a.body, { url: nl(r) }), x("#000000"), w(fl(`**${t.projectName.trim()}**`), l, d - s - 12, a.lineH, a.body, !1)) : w(fl(`**${t.projectName.trim()}**`), l, d, a.lineH, a.body, !1);
-				t.overview?.trim() && w(fl(t.overview.trim()), l, d, a.lineH, a.body, !1), t.technologies?.trim() && B([{
+				} else i && s < d * .45 ? (x(a.linkColor), y(i, u, p), o.link(u - s, p - a.body * .8, s, a.body, { url: nl(r) }), x("#000000"), E(fl(`**${t.projectName.trim()}**`), l, d - s - 12, a.lineH, a.body, !1)) : E(fl(`**${t.projectName.trim()}**`), l, d, a.lineH, a.body, !1);
+				t.overview?.trim() && E(fl(t.overview.trim()), l, d, a.lineH, a.body, !1), t.technologies?.trim() && U([{
 					id: "project-technologies",
 					type: "l1",
 					text: `**Technologies:** ${t.technologies.trim()}`
-				}]), B(t.bullets);
+				}]), U(t.bullets);
 			}));
 		},
 		education() {
 			let n = t.educations.filter((e) => e.university?.trim() || e.degree?.trim());
-			n.length && (z("education"), n.forEach((t, n) => {
-				n > 0 && (p += a.entryGap), T(`**${e.template === "harvard" ? ee(t.university.trim()) : t.university.trim()}**`, "normal", t.graduationDate.trim());
+			n.length && (V("education"), n.forEach((t, n) => {
+				n > 0 && (p += a.entryGap), D(`**${e.template === "harvard" ? W(t.university.trim()) : t.university.trim()}**`, "normal", t.graduationDate.trim());
 				let r = [t.degree.trim(), t.gpa.trim() && `GPA: ${t.gpa.trim().replace(/^GPA:?\s*/i, "")}`].filter(Boolean).join(". ");
-				r && w(fl(e.template === "harvard" ? `*${r}*` : r), l, d, a.lineH, a.body, !1);
+				r && E(fl(e.template === "harvard" ? `*${r}*` : r), l, d, a.lineH, a.body, !1);
 			}));
 		},
 		certificates() {
 			let e = t.certificates.filter((e) => e.certName?.trim());
-			e.length && (z("certificates"), e.forEach((e) => {
+			e.length && (V("certificates"), e.forEach((e) => {
 				let t = e["issuer/description"]?.trim();
-				T(`**${e.certName.trim()}**${t ? `, ${t}` : ""}`, "normal", e.certDate?.trim() || "");
+				D(`**${e.certName.trim()}**${t ? `, ${t}` : ""}`, "normal", e.certDate?.trim() || "");
 			}));
 		}
-	}, te = !1, ne = !1, re = (e) => {
+	}, K = !1, ue = !1, de = (e) => {
 		let n = t.customSections?.find((t) => `custom:${t.id}` === e);
 		if (!n) return !1;
 		let r = n.preset ?? "experience";
 		return r === "summary" ? !!n.summaryText?.trim() : r === "skills" ? !!n.skills?.some((e) => e.skill.trim() || e.description.trim()) : n.entries.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0);
-	}, ie = (e) => e === "summary" ? !!t.summary?.trim() : e === "objective" ? !!t.objective?.trim() : e === "skills" ? t.skills.some((e) => e.skill.trim() || e.description.trim()) : e === "experience" ? t.experiences.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0) : e === "projects" ? t.projects.some((e) => e.projectName.trim() || e.overview?.trim() || e.bullets.length > 0) : e === "education" ? t.educations.some((e) => e.university.trim() || e.degree.trim()) : e === "certificates" ? t.certificates.some((e) => e.certName.trim()) : !1;
+	}, fe = (e) => e === "summary" ? !!t.summary?.trim() : e === "objective" ? !!t.objective?.trim() : e === "skills" ? t.skills.some((e) => e.skill.trim() || e.description.trim()) : e === "experience" ? t.experiences.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0) : e === "projects" ? t.projects.some((e) => e.projectName.trim() || e.overview?.trim() || e.bullets.length > 0) : e === "education" ? t.educations.some((e) => e.university.trim() || e.degree.trim()) : e === "certificates" ? t.certificates.some((e) => e.certName.trim()) : !1;
 	return e.sectionsOrder.forEach((n) => {
 		if (n === "page-break") {
-			ne = te;
+			ue = K;
 			return;
 		}
-		if (!V(n)) return;
+		if (!te(n)) return;
 		let r = n.startsWith("custom:");
-		if (!(r ? re(n) : ie(n))) return;
-		if (ne &&= (o.addPage("a4", "p"), p = a.top + a.body, !1), !r) {
-			W[n]?.(), te = !0;
+		if (!(r ? de(n) : fe(n))) return;
+		if (ue &&= (o.addPage("a4", "p"), p = a.top + a.body, !1), !r) {
+			le[n]?.(), K = !0;
 			return;
 		}
 		let i = t.customSections?.find((e) => `custom:${e.id}` === n);
 		if (!i) return;
-		i.preset !== "summary" && i.preset !== "skills" && i.entries[0]?.pageBreakBefore && H(), z(n, e.sectionBreakWrap === !1 ? 4 : 2);
+		i.preset !== "summary" && i.preset !== "skills" && i.entries[0]?.pageBreakBefore && ne(), i.preset !== "summary" && i.preset !== "skills" && i.entries[0] && ae(ce(i.entries[0], i)), V(n, e.sectionBreakWrap === !1 ? 4 : 2);
 		let s = i.preset ?? "experience";
-		if (s === "summary") w(fl(i.summaryText.trim()), l, d, a.lineH);
+		if (s === "summary") E(fl(i.summaryText.trim()), l, d, a.lineH);
 		else if (s === "skills") i.skills?.forEach((e, t) => {
 			t > 0 && (p += a.entryGap);
 			let n = e.skill.trim() ? `**${e.skill.trim()}:** ${e.description.trim()}` : e.description.trim();
-			n && w(fl(n), l, d, a.lineH, a.body, !1);
+			n && E(fl(n), l, d, a.lineH, a.body, !1);
 		});
 		else {
 			let t = i.experienceStyle ?? (i.preset ? "hierarchy" : "inherit");
 			i.entries.forEach((n, r) => {
-				r > 0 && (p += a.entryGap), r > 0 && U(n.pageBreakBefore), S(a.lineH * 3);
+				r > 0 && (re(n.pageBreakBefore), p += a.entryGap, ie(ce(n, i))), S(a.lineH * 3);
 				let o = n.company.trim(), s = n.position.trim(), c = n.location.trim(), l = n.dates.trim();
-				if (t === "hierarchy") T(`**${ee(o)}**${c ? `, ${c}` : ""}`, "normal", i.showCompanyDates === !1 ? "" : l), i.showPosition && s && T(`*${s}*`, "normal", i.showPositionDates && n.positionDates?.trim() || "");
+				if (t === "hierarchy") D(`**${W(o)}**${c ? `, ${c}` : ""}`, "normal", i.showCompanyDates === !1 ? "" : l), i.showPosition && s && D(`*${s}*`, "normal", i.showPositionDates && n.positionDates?.trim() || "");
 				else {
 					let n = t === "inherit" ? e.experienceHeaderStyle : t;
-					n === "one-line" ? T([o && `**${ee(o)}**`, s && `**${s}**`].filter(Boolean).join("  |  "), "normal", l) : n === "role-company" ? T([s && `**${s}**`, o].filter(Boolean).join(", ") + (c ? `, ${c}` : ""), "normal", l) : (T(`**${ee(o)}**${c ? `, ${c}` : ""}`, "normal", l), s && T(`*${s}*`, "normal", ""));
+					n === "one-line" ? D([o && `**${W(o)}**`, s && `**${s}**`].filter(Boolean).join("  |  "), "normal", l) : n === "role-company" ? D([s && `**${s}**`, o].filter(Boolean).join(", ") + (c ? `, ${c}` : ""), "normal", l) : (D(`**${W(o)}**${c ? `, ${c}` : ""}`, "normal", l), s && D(`*${s}*`, "normal", ""));
 				}
-				B(n.bullets);
+				U(n.bullets);
 			});
 		}
-		te = !0;
+		K = !0;
 	}), {
 		ok: !0,
 		doc: o,
