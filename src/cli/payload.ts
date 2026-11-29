@@ -1,4 +1,4 @@
-import type { AvatarStyle, BulletChars, CoverLetterData, CVData, CvTemplate, ExperienceHeaderStyle, SectionKey } from '@/types/cv'
+import type { AvatarStyle, BulletChars, CoverLetterData, CVData, CvTemplate, ExperienceCompanyMode, ExperienceHeaderStyle, SectionKey } from '@/types/cv'
 import { CV_LANGUAGE_SECTION_LABELS, DEFAULT_AVATAR_STYLE, DEFAULT_SECTION_LABELS } from '@/types/cv'
 import { DEFAULT_FORMAT_CONFIG, validateFormatConfig, type CvFormatConfig } from './format'
 
@@ -13,6 +13,8 @@ export interface CvPayload {
   sectionsOrder: SectionKey[]
   disabledSections: SectionKey[]
   experienceHeaderStyle: ExperienceHeaderStyle
+  experienceCompanyMode: ExperienceCompanyMode
+  sectionBreakWrap: boolean
   bulletChars: BulletChars
   customSectionLabels: Record<SectionKey, string>
   avatarStyle: AvatarStyle
@@ -64,6 +66,7 @@ export function validatePayload(value: unknown): string[] {
         return
       }
       for (const key of ['position', 'company', 'dates']) requiredString(item, key, `cv.experiences[${index}]`, errors)
+      if (item.pageBreakBefore !== undefined && typeof item.pageBreakBefore !== 'boolean') errors.push(`cv.experiences[${index}].pageBreakBefore must be a boolean`)
       validateBullets(item.bullets, `cv.experiences[${index}].bullets`, errors)
     })
   }
@@ -74,10 +77,12 @@ export function validatePayload(value: unknown): string[] {
         return
       }
       requiredString(item, 'projectName', `cv.projects[${index}]`, errors)
+      if (item.pageBreakBefore !== undefined && typeof item.pageBreakBefore !== 'boolean') errors.push(`cv.projects[${index}].pageBreakBefore must be a boolean`)
       validateBullets(item.bullets, `cv.projects[${index}].bullets`, errors)
     })
   }
   const layout = isRecord(content.layout) ? content.layout : content
+  if (layout.experienceCompanyMode !== undefined && !['single-title', 'separate-titles'].includes(String(layout.experienceCompanyMode))) errors.push('layout.experienceCompanyMode is unsupported')
   const validSection = (key: unknown) => SECTION_KEYS.includes(key as SectionKey) || (typeof key === 'string' && /^custom:[a-zA-Z0-9_-]+$/.test(key) && Array.isArray(cv.customSections) && cv.customSections.some((section) => isRecord(section) && `custom:${section.id}` === key))
   if (layout.sectionsOrder !== undefined && (!Array.isArray(layout.sectionsOrder) || layout.sectionsOrder.some((key) => !validSection(key)))) {
     errors.push('sectionsOrder contains an unsupported section')
@@ -113,6 +118,7 @@ export function validatePayload(value: unknown): string[] {
     section.entries.forEach((entry, entryIndex) => {
       if (!isRecord(entry)) errors.push(`cv.customSections[${index}].entries[${entryIndex}] must be an object`)
       else {
+        if (entry.pageBreakBefore !== undefined && typeof entry.pageBreakBefore !== 'boolean') errors.push(`cv.customSections[${index}].entries[${entryIndex}].pageBreakBefore must be a boolean`)
         if (entry.positionDates !== undefined && typeof entry.positionDates !== 'string') errors.push(`cv.customSections[${index}].entries[${entryIndex}].positionDates must be a string`)
         validateBullets(entry.bullets, `cv.customSections[${index}].entries[${entryIndex}].bullets`, errors)
       }
@@ -128,6 +134,9 @@ export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig
   const raw = isRecord(wrapper.content) ? wrapper.content : wrapper
   const layout = isRecord(raw.layout) ? raw.layout : raw
   const format = formatOverride ?? (isRecord(wrapper.config) && validateFormatConfig(wrapper.config).length === 0 ? wrapper.config : isRecord(wrapper.content) ? DEFAULT_FORMAT_CONFIG : wrapper)
+  const legacyCompanyMode = formatOverride
+    ? (formatOverride as unknown as Record<string, unknown>).experienceCompanyMode
+    : isRecord(wrapper.config) ? wrapper.config.experienceCompanyMode : undefined
   const language = typeof format.language === 'string' ? format.language : DEFAULT_FORMAT_CONFIG.language
   const languageLabels = CV_LANGUAGE_SECTION_LABELS[language] ?? DEFAULT_SECTION_LABELS
   const labels = isRecord(layout.sectionLabels) ? layout.sectionLabels : isRecord(layout.customSectionLabels) ? layout.customSectionLabels : {}
@@ -145,6 +154,8 @@ export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig
     sectionsOrder: Array.isArray(layout.sectionsOrder) ? (layout.sectionsOrder as SectionKey[]) : ['summary', 'experience', 'skills', 'education', 'projects', 'certificates', 'objective'],
     disabledSections: Array.isArray(layout.disabledSections) ? (layout.disabledSections as SectionKey[]) : ['objective'],
     experienceHeaderStyle: format.experienceHeaderStyle === 'role-company' || format.experienceHeaderStyle === 'one-line' ? format.experienceHeaderStyle : 'classic',
+    experienceCompanyMode: layout.experienceCompanyMode === 'single-title' || legacyCompanyMode === 'single-title' ? 'single-title' : 'separate-titles',
+    sectionBreakWrap: format.sectionBreakWrap === true,
     bulletChars: {
       l1: typeof bulletChars.l1 === 'string' ? bulletChars.l1 : '•',
       l2: typeof bulletChars.l2 === 'string' ? bulletChars.l2 : '◦',

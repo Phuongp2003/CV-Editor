@@ -166,6 +166,10 @@ function updateBullets(index: number, bullets: BulletPart[]) {
             <label class="text-xs text-theme-text-sub font-semibold">{{ store.uiLanguage === 'Vietnamese' ? 'Ngày chức danh (H3)' : 'Job title dates (H3)' }}</label>
             <input v-model="exp.positionDates" type="text" class="input-field" />
           </div>
+          <label class="col-span-2 flex items-center gap-2 text-sm text-muted">
+            <input v-model="exp.pageBreakBefore" type="checkbox" />
+            {{ store.uiLanguage === 'Vietnamese' ? 'Bắt đầu entry này ở trang mới' : 'Start this entry on a new page' }}
+          </label>
         </div>
 
         <!-- Bullet Parts -->

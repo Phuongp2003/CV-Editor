@@ -23,6 +23,7 @@ const {
   bulletChars,
   experienceHeaderStyle,
   experienceCompanyMode,
+  sectionBreakWrap,
   avatarStyle,
 } = storeToRefs(store)
 
@@ -59,6 +60,7 @@ async function generatePDF(shouldDownload = false): Promise<void> {
       bulletChars: bulletChars.value,
       experienceHeaderStyle: experienceHeaderStyle.value,
       experienceCompanyMode: experienceCompanyMode.value,
+      sectionBreakWrap: sectionBreakWrap.value,
       avatarStyle: avatarStyle.value,
       sectionLabels: sectionLabels.value,
     }
@@ -104,6 +106,7 @@ watch(
     bulletChars,
     experienceHeaderStyle,
     experienceCompanyMode,
+    sectionBreakWrap,
     avatarStyle,
   ],
   scheduleRender,

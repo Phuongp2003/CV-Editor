@@ -29,7 +29,8 @@
       "properties": {
         "sectionsOrder": { "type": "array", "description": "Ordered built-in and custom sections; may contain the layout-only page-break marker once.", "items": { "type": "string" } },
         "disabledSections": { "type": "array", "items": { "type": "string" } },
-        "sectionLabels": { "type": "object", "additionalProperties": { "type": "string" } }
+        "sectionLabels": { "type": "object", "additionalProperties": { "type": "string" } },
+        "experienceCompanyMode": { "enum": ["separate-titles", "single-title"], "default": "separate-titles" }
       },
       "additionalProperties": false
     }
@@ -37,9 +38,9 @@
   "additionalProperties": false,
   "$defs": {
     "bullet": { "type": "object", "required": ["type", "text"], "properties": { "id": { "type": "string" }, "type": { "enum": ["header", "l1", "l2", "l3"] }, "text": { "type": "string" } } },
-    "entry": { "type": "object", "required": ["position", "company", "dates", "bullets"], "properties": { "position": { "type": "string" }, "company": { "type": "string" }, "location": { "type": "string" }, "dates": { "type": "string" }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
-    "project": { "type": "object", "required": ["projectName", "overview", "bullets"], "properties": { "projectName": { "type": "string" }, "projectLink": { "type": "string" }, "overview": { "type": "string", "description": "Real project context: product/system, domain, users, purpose and verified scale or scope; keep candidate contributions in bullets." }, "dates": { "type": "string", "description": "Verified project activity period, used for reverse-chronological ordering." }, "technologies": { "type": "string", "description": "Concise relevant stack, rendered as a Technologies bullet before contribution bullets." }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
-    "customEntry": { "type": "object", "properties": { "position": { "type": "string" }, "positionDates": { "type": "string" }, "company": { "type": "string" }, "location": { "type": "string" }, "dates": { "type": "string" }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
+    "entry": { "type": "object", "required": ["position", "company", "dates", "bullets"], "properties": { "position": { "type": "string" }, "company": { "type": "string" }, "location": { "type": "string" }, "dates": { "type": "string" }, "pageBreakBefore": { "type": "boolean", "default": false }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
+    "project": { "type": "object", "required": ["projectName", "overview", "bullets"], "properties": { "projectName": { "type": "string", "description": "Render with the exact casing entered here; project titles are not company names." }, "projectLink": { "type": "string" }, "overview": { "type": "string", "description": "Real project context: product/system, domain, users, purpose and verified scale or scope; keep candidate contributions in bullets." }, "dates": { "type": "string", "description": "Verified project activity period, used for reverse-chronological ordering." }, "technologies": { "type": "string", "description": "Concise relevant stack, rendered as a Technologies bullet before contribution bullets." }, "pageBreakBefore": { "type": "boolean", "default": false }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
+    "customEntry": { "type": "object", "properties": { "position": { "type": "string" }, "positionDates": { "type": "string" }, "company": { "type": "string" }, "location": { "type": "string" }, "dates": { "type": "string" }, "pageBreakBefore": { "type": "boolean", "default": false }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
     "customSkill": { "type": "object", "required": ["skill", "description"], "properties": { "skill": { "type": "string" }, "description": { "type": "string" } } },
     "customSection": {
       "type": "object",

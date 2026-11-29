@@ -81,6 +81,8 @@ export interface Experience {
   location: string
   /** Working dates / period (e.g. "October 2024 - Present"). */
   dates: string
+  /** Start this experience entry on a new PDF page. */
+  pageBreakBefore?: boolean
   /** Bullet points outlining role accomplishments. */
   bullets: BulletPart[]
 }
@@ -101,6 +103,8 @@ export interface Project {
   dates?: string
   /** Compact Technologies bullet shown before project accomplishments. */
   technologies?: string
+  /** Start this project entry on a new PDF page. */
+  pageBreakBefore?: boolean
   /** Bullet points outlining project details and tech stack. */
   bullets: BulletPart[]
 }

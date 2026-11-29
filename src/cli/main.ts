@@ -196,6 +196,8 @@ async function main() {
     disabledSections: payload.disabledSections,
     bulletChars: payload.bulletChars,
     experienceHeaderStyle: payload.experienceHeaderStyle,
+    experienceCompanyMode: payload.experienceCompanyMode,
+    sectionBreakWrap: payload.sectionBreakWrap,
     avatarStyle: payload.avatarStyle,
     sectionLabels: payload.customSectionLabels,
   }

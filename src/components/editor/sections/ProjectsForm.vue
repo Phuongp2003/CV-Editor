@@ -81,6 +81,10 @@ function updateBullets(index: number, bullets: BulletPart[]) {
             <label class="text-xs text-theme-text-sub font-semibold">{{ store.uiLanguage === 'Vietnamese' ? 'Tổng quan dự án' : 'Project overview' }}</label>
             <textarea v-model="proj.overview" rows="3" class="input-field resize-y" :placeholder="store.uiLanguage === 'Vietnamese' ? 'Hệ thống làm gì, thuộc domain nào, phục vụ ai, quy mô đã xác minh ra sao?' : 'What the system does, its domain and users, and its verified scope or scale'" />
           </div>
+          <label class="col-span-2 flex items-center gap-2 text-sm text-muted">
+            <input v-model="proj.pageBreakBefore" type="checkbox" />
+            {{ store.uiLanguage === 'Vietnamese' ? 'Bắt đầu dự án này ở trang mới' : 'Start this project on a new page' }}
+          </label>
         </div>
 
         <!-- Bullet Parts Editor -->

@@ -14,6 +14,7 @@ const {
   sizeMultiplier,
   experienceHeaderStyle,
   experienceCompanyMode,
+  sectionBreakWrap,
   bulletChars,
 } =
   storeToRefs(store)
@@ -73,6 +74,10 @@ const experienceCompanyModes = computed(() => [
         <UFormField :label="t('experience_company_mode')">
           <USelect v-model="experienceCompanyMode" :items="experienceCompanyModes" class="w-full" />
         </UFormField>
+        <label class="flex items-start gap-2 text-sm">
+          <input v-model="sectionBreakWrap" type="checkbox" class="mt-0.5" />
+          <span>{{ store.uiLanguage === 'Vietnamese' ? 'Cho phép tiêu đề section nằm riêng cuối trang' : 'Allow section headings to sit at the bottom of a page' }}</span>
+        </label>
         <UFormField :label="t('bullet_chars')">
           <div class="grid grid-cols-3 gap-2">
             <UInput v-model="bulletChars.l1" class="text-center" :ui="{ base: 'text-center' }" aria-label="L1" />

@@ -19176,10 +19176,10 @@ function hl(e) {
 			x(i ? a.linkColor : a.muted), o.text(t.text, r, p), t.url && (o.link(r, p - D * .8, t.w, D, { url: t.url }), i && e.template === "modern" && (o.setDrawColor(a.linkColor), o.setLineWidth(.4), o.line(r, p + 1, r + t.w, p + 1), o.setDrawColor("#000000"))), r += t.w;
 		}), x("#000000"), p += D * 1.3;
 	}), k && O.position !== "center" && (p = Math.max(p, j + A + 8)), p += 2;
-	function z(n) {
-		p += a.sectionGapBefore, S(a.sectionGapAfter + a.lineH * 2), g("bold", a.headingSize);
-		let r = e.sectionLabels[n] || t.customSections?.find((e) => `custom:${e.id}` === n)?.title || n, i = a.headingUpper ? r.toUpperCase() : r;
-		a.headingCentered ? b(i, s / 2, p) : o.text(i, l, p), o.setDrawColor("#000000"), o.setLineWidth(e.template === "harvard" ? .6 : 1), o.line(l, p + 4, u, p + 4), p += a.sectionGapAfter;
+	function z(n, r = 2) {
+		p += a.sectionGapBefore, S(a.sectionGapAfter + a.lineH * r), g("bold", a.headingSize);
+		let i = e.sectionLabels[n] || t.customSections?.find((e) => `custom:${e.id}` === n)?.title || n, c = a.headingUpper ? i.toUpperCase() : i;
+		a.headingCentered ? b(c, s / 2, p) : o.text(c, l, p), o.setDrawColor("#000000"), o.setLineWidth(e.template === "harvard" ? .6 : 1), o.line(l, p + 4, u, p + 4), p += a.sectionGapAfter;
 	}
 	function B(t, n = 0, i = 0, s = "") {
 		let c = t.map((e) => ({ ...e })), f = -1;
@@ -19206,7 +19206,11 @@ function hl(e) {
 			w(fl(c), y, u - y, a.bulletLineH);
 		});
 	}
-	let V = (t) => !e.disabledSections.includes(t), ee = (e) => a.uppercaseOrg ? e.toUpperCase() : e, H = {
+	let V = (t) => !e.disabledSections.includes(t), ee = (e) => a.uppercaseOrg ? e.toUpperCase() : e, H = () => {
+		p <= a.top + a.body || (o.addPage("a4", "p"), p = a.top + a.body);
+	}, U = (e) => {
+		e && H();
+	}, W = {
 		summary() {
 			t.summary?.trim() && (z("summary"), w(fl(t.summary.trim()), l, d, a.lineH));
 		},
@@ -19222,8 +19226,10 @@ function hl(e) {
 		},
 		experience() {
 			let n = t.experiences.filter((e) => e.company?.trim() || e.position?.trim() || e.bullets.length);
-			n.length && (z("experience"), n.forEach((t, r) => {
-				let i = t.company.trim(), o = t.position.trim(), s = t.location.trim(), c = t.dates.trim(), l = r > 0 && !!i && n[r - 1].company.trim().toLowerCase() === i.toLowerCase(), u = l && e.experienceCompanyMode === "single-title";
+			n.length && (n[0]?.pageBreakBefore && H(), z("experience", e.sectionBreakWrap === !1 ? 4 : 2), n.forEach((t, r) => {
+				let i = t.company.trim(), o = t.position.trim(), s = t.location.trim(), c = t.dates.trim();
+				r > 0 && U(t.pageBreakBefore);
+				let l = r > 0 && !!i && n[r - 1].company.trim().toLowerCase() === i.toLowerCase(), u = l && e.experienceCompanyMode === "single-title";
 				if (r > 0 && (p += l ? u ? 1 : 4 : a.entryGap), S(a.lineH * 3), u) {
 					let e = [o, c].filter(Boolean).join(" · ");
 					B(t.bullets, 0, 0, e);
@@ -19238,23 +19244,23 @@ function hl(e) {
 			}));
 		},
 		projects() {
-			let e = t.projects.filter((e) => e.projectName?.trim() || e.overview?.trim() || e.bullets.length);
-			e.length && (z("projects"), e.forEach((e, t) => {
-				t > 0 && (p += a.entryGap), S(a.lineH * 2);
-				let n = e.projectLink?.trim(), r = n ? pl(n) : "";
+			let n = t.projects.filter((e) => e.projectName?.trim() || e.overview?.trim() || e.bullets.length);
+			n.length && (n[0]?.pageBreakBefore && H(), z("projects", e.sectionBreakWrap === !1 ? 4 : 2), n.forEach((t, n) => {
+				n > 0 && (p += a.entryGap), n > 0 && U(t.pageBreakBefore), S(a.lineH * (e.sectionBreakWrap === !1 ? 3 : 2));
+				let r = t.projectLink?.trim(), i = r ? pl(r) : "";
 				g("normal", a.body - .5);
-				let i = r ? v(r) : 0;
-				if (e.dates?.trim()) {
-					if (T(`**${ee(e.projectName.trim())}**`, "normal", e.dates.trim()), r) {
+				let s = i ? v(i) : 0;
+				if (t.dates?.trim()) {
+					if (T(`**${t.projectName.trim()}**`, "normal", t.dates.trim()), i) {
 						let e = p;
-						w(fl(r), l, d, a.lineH, a.body, !1), o.link(l, e - a.body * .8, Math.min(d, v(r)), a.body, { url: nl(n) });
+						w(fl(i), l, d, a.lineH, a.body, !1), o.link(l, e - a.body * .8, Math.min(d, v(i)), a.body, { url: nl(r) });
 					}
-				} else r && i < d * .45 ? (x(a.linkColor), y(r, u, p), o.link(u - i, p - a.body * .8, i, a.body, { url: nl(n) }), x("#000000"), w(fl(`**${ee(e.projectName.trim())}**`), l, d - i - 12, a.lineH, a.body, !1)) : w(fl(`**${ee(e.projectName.trim())}**`), l, d, a.lineH, a.body, !1);
-				e.overview?.trim() && w(fl(e.overview.trim()), l, d, a.lineH, a.body, !1), e.technologies?.trim() && B([{
+				} else i && s < d * .45 ? (x(a.linkColor), y(i, u, p), o.link(u - s, p - a.body * .8, s, a.body, { url: nl(r) }), x("#000000"), w(fl(`**${t.projectName.trim()}**`), l, d - s - 12, a.lineH, a.body, !1)) : w(fl(`**${t.projectName.trim()}**`), l, d, a.lineH, a.body, !1);
+				t.overview?.trim() && w(fl(t.overview.trim()), l, d, a.lineH, a.body, !1), t.technologies?.trim() && B([{
 					id: "project-technologies",
 					type: "l1",
-					text: `**Technologies:** ${e.technologies.trim()}`
-				}]), B(e.bullets);
+					text: `**Technologies:** ${t.technologies.trim()}`
+				}]), B(t.bullets);
 			}));
 		},
 		education() {
@@ -19272,27 +19278,27 @@ function hl(e) {
 				T(`**${e.certName.trim()}**${t ? `, ${t}` : ""}`, "normal", e.certDate?.trim() || "");
 			}));
 		}
-	}, U = !1, W = !1, te = (e) => {
+	}, te = !1, ne = !1, re = (e) => {
 		let n = t.customSections?.find((t) => `custom:${t.id}` === e);
 		if (!n) return !1;
 		let r = n.preset ?? "experience";
 		return r === "summary" ? !!n.summaryText?.trim() : r === "skills" ? !!n.skills?.some((e) => e.skill.trim() || e.description.trim()) : n.entries.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0);
-	}, ne = (e) => e === "summary" ? !!t.summary?.trim() : e === "objective" ? !!t.objective?.trim() : e === "skills" ? t.skills.some((e) => e.skill.trim() || e.description.trim()) : e === "experience" ? t.experiences.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0) : e === "projects" ? t.projects.some((e) => e.projectName.trim() || e.overview?.trim() || e.bullets.length > 0) : e === "education" ? t.educations.some((e) => e.university.trim() || e.degree.trim()) : e === "certificates" ? t.certificates.some((e) => e.certName.trim()) : !1;
+	}, ie = (e) => e === "summary" ? !!t.summary?.trim() : e === "objective" ? !!t.objective?.trim() : e === "skills" ? t.skills.some((e) => e.skill.trim() || e.description.trim()) : e === "experience" ? t.experiences.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0) : e === "projects" ? t.projects.some((e) => e.projectName.trim() || e.overview?.trim() || e.bullets.length > 0) : e === "education" ? t.educations.some((e) => e.university.trim() || e.degree.trim()) : e === "certificates" ? t.certificates.some((e) => e.certName.trim()) : !1;
 	return e.sectionsOrder.forEach((n) => {
 		if (n === "page-break") {
-			W = U;
+			ne = te;
 			return;
 		}
 		if (!V(n)) return;
 		let r = n.startsWith("custom:");
-		if (!(r ? te(n) : ne(n))) return;
-		if (W &&= (o.addPage("a4", "p"), p = a.top + a.body, !1), !r) {
-			H[n]?.(), U = !0;
+		if (!(r ? re(n) : ie(n))) return;
+		if (ne &&= (o.addPage("a4", "p"), p = a.top + a.body, !1), !r) {
+			W[n]?.(), te = !0;
 			return;
 		}
 		let i = t.customSections?.find((e) => `custom:${e.id}` === n);
 		if (!i) return;
-		z(n);
+		i.preset !== "summary" && i.preset !== "skills" && i.entries[0]?.pageBreakBefore && H(), z(n, e.sectionBreakWrap === !1 ? 4 : 2);
 		let s = i.preset ?? "experience";
 		if (s === "summary") w(fl(i.summaryText.trim()), l, d, a.lineH);
 		else if (s === "skills") i.skills?.forEach((e, t) => {
@@ -19303,7 +19309,7 @@ function hl(e) {
 		else {
 			let t = i.experienceStyle ?? (i.preset ? "hierarchy" : "inherit");
 			i.entries.forEach((n, r) => {
-				r > 0 && (p += a.entryGap), S(a.lineH * 3);
+				r > 0 && (p += a.entryGap), r > 0 && U(n.pageBreakBefore), S(a.lineH * 3);
 				let o = n.company.trim(), s = n.position.trim(), c = n.location.trim(), l = n.dates.trim();
 				if (t === "hierarchy") T(`**${ee(o)}**${c ? `, ${c}` : ""}`, "normal", i.showCompanyDates === !1 ? "" : l), i.showPosition && s && T(`*${s}*`, "normal", i.showPositionDates && n.positionDates?.trim() || "");
 				else {
@@ -19313,7 +19319,7 @@ function hl(e) {
 				B(n.bullets);
 			});
 		}
-		U = !0;
+		te = !0;
 	}), {
 		ok: !0,
 		doc: o,
@@ -19330,6 +19336,7 @@ var gl = {
 	selectedFont: "notosans",
 	customFontName: "",
 	experienceHeaderStyle: "classic",
+	sectionBreakWrap: !1,
 	bulletChars: {
 		l1: "•",
 		l2: "◦",
@@ -19340,7 +19347,8 @@ var gl = {
 function _l(e) {
 	if (!e || typeof e != "object" || Array.isArray(e)) return ["config must be an object"];
 	let t = e, n = [], r = new Set(Object.keys(gl));
-	for (let e of Object.keys(t)) r.has(e) || n.push(`config.${e} is not a formatting option`);
+	for (let e of Object.keys(t)) !r.has(e) && e !== "experienceCompanyMode" && n.push(`config.${e} is not a formatting option`);
+	t.experienceCompanyMode !== void 0 && !["single-title", "separate-titles"].includes(String(t.experienceCompanyMode)) && n.push("config.experienceCompanyMode is unsupported");
 	for (let e of r) e in t || n.push(`config.${e} is required`);
 	t.template !== "harvard" && t.template !== "modern" && n.push("config.template must be harvard or modern"), (typeof t.language != "string" || !t.language.trim()) && n.push("config.language must be a non-empty string"), (typeof t.sizeMultiplier != "number" || !Number.isFinite(t.sizeMultiplier) || t.sizeMultiplier < .8 || t.sizeMultiplier > 1.6) && n.push("config.sizeMultiplier must be between 0.8 and 1.6"), [
 		"notosans",
@@ -19352,7 +19360,7 @@ function _l(e) {
 		"classic",
 		"role-company",
 		"one-line"
-	].includes(String(t.experienceHeaderStyle)) || n.push("config.experienceHeaderStyle is unsupported");
+	].includes(String(t.experienceHeaderStyle)) || n.push("config.experienceHeaderStyle is unsupported"), typeof t.sectionBreakWrap != "boolean" && n.push("config.sectionBreakWrap must be a boolean");
 	let i = t.bulletChars;
 	(!i || typeof i != "object" || ![
 		"l1",
@@ -19456,15 +19464,17 @@ function Tl(e) {
 			"company",
 			"dates"
 		]) Cl(e, r, `cv.experiences[${n}]`, t);
-		wl(e.bullets, `cv.experiences[${n}].bullets`, t);
+		e.pageBreakBefore !== void 0 && typeof e.pageBreakBefore != "boolean" && t.push(`cv.experiences[${n}].pageBreakBefore must be a boolean`), wl(e.bullets, `cv.experiences[${n}].bullets`, t);
 	}), Array.isArray(r.projects) && r.projects.forEach((e, n) => {
 		if (!Sl(e)) {
 			t.push(`cv.projects[${n}] must be an object`);
 			return;
 		}
-		Cl(e, "projectName", `cv.projects[${n}]`, t), wl(e.bullets, `cv.projects[${n}].bullets`, t);
+		Cl(e, "projectName", `cv.projects[${n}]`, t), e.pageBreakBefore !== void 0 && typeof e.pageBreakBefore != "boolean" && t.push(`cv.projects[${n}].pageBreakBefore must be a boolean`), wl(e.bullets, `cv.projects[${n}].bullets`, t);
 	});
-	let i = Sl(n.layout) ? n.layout : n, a = (e) => vl.includes(e) || typeof e == "string" && /^custom:[a-zA-Z0-9_-]+$/.test(e) && Array.isArray(r.customSections) && r.customSections.some((t) => Sl(t) && `custom:${t.id}` === e);
+	let i = Sl(n.layout) ? n.layout : n;
+	i.experienceCompanyMode !== void 0 && !["single-title", "separate-titles"].includes(String(i.experienceCompanyMode)) && t.push("layout.experienceCompanyMode is unsupported");
+	let a = (e) => vl.includes(e) || typeof e == "string" && /^custom:[a-zA-Z0-9_-]+$/.test(e) && Array.isArray(r.customSections) && r.customSections.some((t) => Sl(t) && `custom:${t.id}` === e);
 	return i.sectionsOrder !== void 0 && (!Array.isArray(i.sectionsOrder) || i.sectionsOrder.some((e) => !a(e))) && t.push("sectionsOrder contains an unsupported section"), Array.isArray(i.sectionsOrder) && i.sectionsOrder.filter((e) => e === "page-break").length > 1 && t.push("sectionsOrder may contain page-break only once"), i.disabledSections !== void 0 && (!Array.isArray(i.disabledSections) || i.disabledSections.some((e) => !a(e))) && t.push("disabledSections contains an unsupported section"), r.customSections !== void 0 && !Array.isArray(r.customSections) && t.push("cv.customSections must be an array"), Array.isArray(r.customSections) && r.customSections.forEach((e, n) => {
 		if (!Sl(e) || typeof e.id != "string" || typeof e.title != "string" || !Array.isArray(e.entries)) {
 			t.push(`cv.customSections[${n}] needs id, title and entries`);
@@ -19479,19 +19489,19 @@ function Tl(e) {
 		e.summaryText !== void 0 && typeof e.summaryText != "string" && t.push(`cv.customSections[${n}].summaryText must be a string`), e.skills !== void 0 && !Array.isArray(e.skills) && t.push(`cv.customSections[${n}].skills must be an array`), Array.isArray(e.skills) && e.skills.forEach((e, r) => {
 			(!Sl(e) || typeof e.skill != "string" || typeof e.description != "string") && t.push(`cv.customSections[${n}].skills[${r}] needs string skill and description fields`);
 		}), e.entries.forEach((e, r) => {
-			Sl(e) ? (e.positionDates !== void 0 && typeof e.positionDates != "string" && t.push(`cv.customSections[${n}].entries[${r}].positionDates must be a string`), wl(e.bullets, `cv.customSections[${n}].entries[${r}].bullets`, t)) : t.push(`cv.customSections[${n}].entries[${r}] must be an object`);
+			Sl(e) ? (e.pageBreakBefore !== void 0 && typeof e.pageBreakBefore != "boolean" && t.push(`cv.customSections[${n}].entries[${r}].pageBreakBefore must be a boolean`), e.positionDates !== void 0 && typeof e.positionDates != "string" && t.push(`cv.customSections[${n}].entries[${r}].positionDates must be a string`), wl(e.bullets, `cv.customSections[${n}].entries[${r}].bullets`, t)) : t.push(`cv.customSections[${n}].entries[${r}] must be an object`);
 		});
 	}), t;
 }
 function El(e, t) {
 	let n = Tl(e);
 	if (n.length) throw Error(n.join("\n"));
-	let r = e, i = Sl(r.content) ? r.content : r, a = Sl(i.layout) ? i.layout : i, o = t ?? (Sl(r.config) && _l(r.config).length === 0 ? r.config : Sl(r.content) ? gl : r), s = typeof o.language == "string" ? o.language : gl.language, c = el[s] ?? $c, l = Sl(a.sectionLabels) ? a.sectionLabels : Sl(a.customSectionLabels) ? a.customSectionLabels : {}, u = Sl(o.bulletChars) ? o.bulletChars : {}, d = Sl(o.avatarStyle) ? o.avatarStyle : {};
+	let r = e, i = Sl(r.content) ? r.content : r, a = Sl(i.layout) ? i.layout : i, o = t ?? (Sl(r.config) && _l(r.config).length === 0 ? r.config : Sl(r.content) ? gl : r), s = t ? t.experienceCompanyMode : Sl(r.config) ? r.config.experienceCompanyMode : void 0, c = typeof o.language == "string" ? o.language : gl.language, l = el[c] ?? $c, u = Sl(a.sectionLabels) ? a.sectionLabels : Sl(a.customSectionLabels) ? a.customSectionLabels : {}, d = Sl(o.bulletChars) ? o.bulletChars : {}, f = Sl(o.avatarStyle) ? o.avatarStyle : {};
 	return {
 		cv: i.cv,
 		coverLetter: Sl(i.coverLetter) ? i.coverLetter : void 0,
 		template: o.template === "modern" ? "modern" : "harvard",
-		language: s,
+		language: c,
 		sizeMultiplier: typeof o.sizeMultiplier == "number" ? o.sizeMultiplier : gl.sizeMultiplier,
 		selectedFont: typeof o.selectedFont == "string" ? o.selectedFont : gl.selectedFont,
 		customFontName: typeof o.customFontName == "string" ? o.customFontName : "",
@@ -19506,17 +19516,19 @@ function El(e, t) {
 		],
 		disabledSections: Array.isArray(a.disabledSections) ? a.disabledSections : ["objective"],
 		experienceHeaderStyle: o.experienceHeaderStyle === "role-company" || o.experienceHeaderStyle === "one-line" ? o.experienceHeaderStyle : "classic",
+		experienceCompanyMode: a.experienceCompanyMode === "single-title" || s === "single-title" ? "single-title" : "separate-titles",
+		sectionBreakWrap: o.sectionBreakWrap === !0,
 		bulletChars: {
-			l1: typeof u.l1 == "string" ? u.l1 : "•",
-			l2: typeof u.l2 == "string" ? u.l2 : "◦",
-			l3: typeof u.l3 == "string" ? u.l3 : "▪"
+			l1: typeof d.l1 == "string" ? d.l1 : "•",
+			l2: typeof d.l2 == "string" ? d.l2 : "◦",
+			l3: typeof d.l3 == "string" ? d.l3 : "▪"
 		},
-		customSectionLabels: Object.fromEntries(vl.map((e) => [e, typeof l[e] == "string" && l[e] ? l[e] : c[e]])),
+		customSectionLabels: Object.fromEntries(vl.map((e) => [e, typeof u[e] == "string" && u[e] ? u[e] : l[e]])),
 		avatarStyle: {
-			shape: d.shape === "square" || d.shape === "circle" ? d.shape : Qc.shape,
-			position: d.position === "right" || d.position === "center" ? d.position : Qc.position,
-			size: d.size === "sm" || d.size === "lg" ? d.size : Qc.size,
-			fit: d.fit === "contain" ? "contain" : Qc.fit
+			shape: f.shape === "square" || f.shape === "circle" ? f.shape : Qc.shape,
+			position: f.position === "right" || f.position === "center" ? f.position : Qc.position,
+			size: f.size === "sm" || f.size === "lg" ? f.size : Qc.size,
+			fit: f.fit === "contain" ? "contain" : Qc.fit
 		}
 	};
 }
@@ -19658,6 +19670,8 @@ async function Ll() {
 		disabledSections: l.disabledSections,
 		bulletChars: l.bulletChars,
 		experienceHeaderStyle: l.experienceHeaderStyle,
+		experienceCompanyMode: l.experienceCompanyMode,
+		sectionBreakWrap: l.sectionBreakWrap,
 		avatarStyle: l.avatarStyle,
 		sectionLabels: l.customSectionLabels
 	}, m = hl(p);

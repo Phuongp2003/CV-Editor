@@ -234,6 +234,7 @@ export const useCVStore = defineStore('cv', () => {
   /** Experience header layout ('classic' | 'role-company' | 'one-line'). */
   const experienceHeaderStyle = ref<ExperienceHeaderStyle>(getLocal('cv_experienceHeaderStyle', 'classic') as ExperienceHeaderStyle)
   const experienceCompanyMode = ref<ExperienceCompanyMode>(getLocal('cv_experienceCompanyMode', 'separate-titles') as ExperienceCompanyMode)
+  const sectionBreakWrap = ref(getLocal('cv_sectionBreakWrap', 'false') === 'true')
   /** PDF layout: 'modern' preserves the original v1.0.1 output; 'harvard' remains an alternate. */
   const template = ref<CvTemplate>((getLocal('cv_template', 'modern') as CvTemplate) || 'modern')
   /** Target job description, used by the CV check for keyword evidence. */
@@ -258,6 +259,7 @@ export const useCVStore = defineStore('cv', () => {
   watch(editorMode, (val) => setLocal('cv_editorMode', val))
   watch(experienceHeaderStyle, (val) => setLocal('cv_experienceHeaderStyle', val))
   watch(experienceCompanyMode, (val) => setLocal('cv_experienceCompanyMode', val))
+  watch(sectionBreakWrap, (val) => setLocal('cv_sectionBreakWrap', String(val)))
   watch(sectionsOrder, (val) => setLocal('cv_sectionsOrder', JSON.stringify(val)), { deep: true })
 
   watch(
@@ -344,6 +346,7 @@ export const useCVStore = defineStore('cv', () => {
       company: exp.company || '',
       location: exp.location || '',
       dates: exp.dates || '',
+      pageBreakBefore: exp.pageBreakBefore === true,
       bullets: parseBulletsToParts(exp.bullets),
     }))
 
@@ -356,6 +359,7 @@ export const useCVStore = defineStore('cv', () => {
       overview: proj.overview || '',
       dates: proj.dates || '',
       technologies: proj.technologies || '',
+      pageBreakBefore: proj.pageBreakBefore === true,
       bullets: parseBulletsToParts(proj.bullets),
     }))
 
@@ -407,6 +411,7 @@ export const useCVStore = defineStore('cv', () => {
                   location: String(entry.location || ''),
                   dates: String(entry.dates || ''),
                   positionDates: String(entry.positionDates || ''),
+                  pageBreakBefore: entry.pageBreakBefore === true,
                   bullets: parseBulletsToParts(entry.bullets),
                 }))
               : [],
@@ -432,6 +437,7 @@ export const useCVStore = defineStore('cv', () => {
       experienceHeaderStyle.value = 'classic'
     }
     experienceCompanyMode.value = data.experienceCompanyMode === 'single-title' ? 'single-title' : 'separate-titles'
+    sectionBreakWrap.value = data.sectionBreakWrap === true
 
     if (Array.isArray(data.sectionsOrder)) {
       const order = [...data.sectionsOrder] as SectionKey[]
@@ -675,6 +681,7 @@ export const useCVStore = defineStore('cv', () => {
         disabledSections: disabledSections.value,
         experienceHeaderStyle: experienceHeaderStyle.value,
         experienceCompanyMode: experienceCompanyMode.value,
+        sectionBreakWrap: sectionBreakWrap.value,
         bulletChars: bulletChars.value,
         customSectionLabels: customSectionLabels.value,
       }),
@@ -690,6 +697,7 @@ export const useCVStore = defineStore('cv', () => {
         sectionsOrder: sectionsOrder.value,
         disabledSections: disabledSections.value,
         sectionLabels: customSectionLabels.value,
+        experienceCompanyMode: experienceCompanyMode.value,
       },
     }))
   }
@@ -702,7 +710,7 @@ export const useCVStore = defineStore('cv', () => {
       selectedFont: selectedFont.value,
       customFontName: customFontName.value,
       experienceHeaderStyle: experienceHeaderStyle.value,
-      experienceCompanyMode: experienceCompanyMode.value,
+      sectionBreakWrap: sectionBreakWrap.value,
       bulletChars: bulletChars.value,
       avatarStyle: avatarStyle.value,
     }))
@@ -804,6 +812,7 @@ export const useCVStore = defineStore('cv', () => {
     disabledSections,
     experienceHeaderStyle,
     experienceCompanyMode,
+    sectionBreakWrap,
     editViewMode,
     activeSectionTab,
     isLayoutDrawerOpen,

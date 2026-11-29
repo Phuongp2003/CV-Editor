@@ -26,6 +26,8 @@ export interface RenderCvOptions {
   bulletChars: BulletChars
   experienceHeaderStyle: 'classic' | 'role-company' | 'one-line'
   experienceCompanyMode?: ExperienceCompanyMode
+  /** When false, keep a list section heading and its first entry together. */
+  sectionBreakWrap?: boolean
   /** Profile photo layout; defaults to rounded, left, medium, cover. */
   avatarStyle?: AvatarStyle
   sectionLabels: Record<SectionKey, string>
@@ -397,9 +399,9 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
   y += 2
 
   // ── Section helpers ───────────────────────────────────────────────────────
-  function heading(key: SectionKey) {
+  function heading(key: SectionKey, minBodyLines = 2) {
     y += L.sectionGapBefore
-    ensure(L.sectionGapAfter + L.lineH * 2)
+    ensure(L.sectionGapAfter + L.lineH * minBodyLines)
     setFont('bold', L.headingSize)
     const rawLabel = o.sectionLabels[key] || cv.customSections?.find((section) => `custom:${section.id}` === key)?.title || key
     const label = L.headingUpper ? rawLabel.toUpperCase() : rawLabel
@@ -452,6 +454,14 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
 
   const enabled = (k: SectionKey) => !o.disabledSections.includes(k)
   const org = (s: string) => (L.uppercaseOrg ? s.toUpperCase() : s)
+  const startNewPage = () => {
+    if (y <= L.top + L.body) return
+    doc.addPage('a4', 'p')
+    y = L.top + L.body
+  }
+  const pageBreakBeforeEntry = (breakBefore?: boolean) => {
+    if (breakBefore) startNewPage()
+  }
 
   const renderers: Partial<Record<SectionKey, () => void>> = {
     summary() {
@@ -477,12 +487,14 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
     experience() {
       const rows = cv.experiences.filter((e) => e.company?.trim() || e.position?.trim() || e.bullets.length)
       if (!rows.length) return
-      heading('experience')
+      if (rows[0]?.pageBreakBefore) startNewPage()
+      heading('experience', o.sectionBreakWrap === false ? 4 : 2)
       rows.forEach((e, i) => {
         const company = e.company.trim()
         const position = e.position.trim()
         const location = e.location.trim()
         const dates = e.dates.trim()
+        if (i > 0) pageBreakBeforeEntry(e.pageBreakBefore)
         // Consecutive roles at the same organization: print the organization once (Harvard convention).
         const sameOrg = i > 0 && !!company && rows[i - 1]!.company.trim().toLowerCase() === company.toLowerCase()
         const groupedContinuation = sameOrg && o.experienceCompanyMode === 'single-title'
@@ -519,16 +531,18 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
     projects() {
       const rows = cv.projects.filter((p) => p.projectName?.trim() || p.overview?.trim() || p.bullets.length)
       if (!rows.length) return
-      heading('projects')
+      if (rows[0]?.pageBreakBefore) startNewPage()
+      heading('projects', o.sectionBreakWrap === false ? 4 : 2)
       rows.forEach((p, i) => {
         if (i > 0) y += L.entryGap
-        ensure(L.lineH * 2)
+        if (i > 0) pageBreakBeforeEntry(p.pageBreakBefore)
+        ensure(L.lineH * (o.sectionBreakWrap === false ? 3 : 2))
         const link = p.projectLink?.trim()
         const display = link ? shortLink(link) : ''
         setFont('normal', L.body - 0.5)
         const lw = display ? tw(display) : 0
         if (p.dates?.trim()) {
-          drawSplitLine(`**${org(p.projectName.trim())}**`, 'normal', p.dates.trim())
+          drawSplitLine(`**${p.projectName.trim()}**`, 'normal', p.dates.trim())
           if (display) {
             const linkY = y
             drawWords(richWords(display), left, width, L.lineH, L.body, false)
@@ -539,9 +553,9 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
           textRight(display, right, y)
           doc.link(right - lw, y - L.body * 0.8, lw, L.body, { url: cleanUrl(link) })
           color('#000000')
-          drawWords(richWords(`**${org(p.projectName.trim())}**`), left, width - lw - 12, L.lineH, L.body, false)
+          drawWords(richWords(`**${p.projectName.trim()}**`), left, width - lw - 12, L.lineH, L.body, false)
         } else {
-          drawWords(richWords(`**${org(p.projectName.trim())}**`), left, width, L.lineH, L.body, false)
+          drawWords(richWords(`**${p.projectName.trim()}**`), left, width, L.lineH, L.body, false)
         }
         if (p.overview?.trim()) drawWords(richWords(p.overview.trim()), left, width, L.lineH, L.body, false)
         if (p.technologies?.trim()) bullets([{ id: 'project-technologies', type: 'l1', text: `**Technologies:** ${p.technologies.trim()}` }])
@@ -614,7 +628,8 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
 
     const section = cv.customSections?.find((item) => `custom:${item.id}` === k)
     if (!section) return
-    heading(k)
+    if (section.preset !== 'summary' && section.preset !== 'skills' && section.entries[0]?.pageBreakBefore) startNewPage()
+    heading(k, o.sectionBreakWrap === false ? 4 : 2)
     const preset = section.preset ?? 'experience'
     if (preset === 'summary') {
       drawWords(richWords(section.summaryText!.trim()), left, width, L.lineH)
@@ -628,6 +643,7 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
       const style = section.experienceStyle ?? (section.preset ? 'hierarchy' : 'inherit')
       section.entries.forEach((entry, index) => {
         if (index > 0) y += L.entryGap
+        if (index > 0) pageBreakBeforeEntry(entry.pageBreakBefore)
         ensure(L.lineH * 3)
         const company = entry.company.trim()
         const position = entry.position.trim()
