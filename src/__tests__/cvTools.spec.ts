@@ -5,7 +5,14 @@ import { spawnSync } from 'node:child_process'
 import { resolve, dirname } from 'node:path'
 import { renderCv, type RenderCvOptions } from '@/utils/pdf/renderCv'
 import { auditCv } from '@/utils/cvAudit'
-import { parseCvJsonText, inferMode, findHandoffLink, readHandoffFromUrl, buildShareLink } from '@/utils/handoff'
+import {
+  parseCvJsonText,
+  inferMode,
+  findHandoffLink,
+  readHandoffFromUrl,
+  buildShareLink,
+  compactStateForShare,
+} from '@/utils/handoff'
 import { resolvePdfFont } from '@/utils/fonts'
 import { CV_LANGUAGE_SECTION_LABELS, type CVData, type SectionKey } from '@/types/cv'
 
@@ -78,13 +85,33 @@ describe('handoff', () => {
     expect(inferMode(sample)).toBe('replace')
   })
 
-  it('round-trips a compressed share link and a plain URI-encoded link', async () => {
+  it('round-trips a compressed share link, query param, and plain URI-encoded link', async () => {
     const link = await buildShareLink(sample)
     const hash = findHandoffLink(`Open this: ${link} then check`)
     expect(hash?.startsWith('#cv=z:')).toBe(true)
     const back = await readHandoffFromUrl(hash!)
-    expect(back?.data).toEqual(sample)
+    expect(back?.data).toEqual(compactStateForShare(sample))
     expect(back?.mode).toBe('replace')
+
+    const fromQuery = await readHandoffFromUrl('', `?cv=${encodeURIComponent('{"cv":{"objective":"q"}}')}&mode=merge`)
+    expect(fromQuery?.data).toEqual({ cv: { objective: 'q' } })
+    expect(fromQuery?.mode).toBe('merge')
+
+    const compacted = compactStateForShare({
+      cv: {
+        name: 'Alice',
+        photo: 'data:image/png;base64,' + 'A'.repeat(9000),
+        experiences: [{ id: 'exp1', company: 'Acme', bullets: [{ id: 'b1', text: 'Built X' }] }],
+        emptyArr: [],
+        emptyStr: '',
+      },
+    })
+    expect(compacted).toEqual({
+      cv: {
+        name: 'Alice',
+        experiences: [{ company: 'Acme', bullets: [{ text: 'Built X' }] }],
+      },
+    })
 
     const plain = await readHandoffFromUrl('#cv=' + encodeURIComponent('{"cv":{"objective":"y"}}') + '&mode=merge')
     expect(plain?.data).toEqual({ cv: { objective: 'y' } })

@@ -1,10 +1,11 @@
 /**
  * Ways an outside AI (chat assistant, coding agent, browser agent) hands a CV to this static site.
- * Nothing here talks to a server: link payloads live in the URL fragment, which browsers never send.
+ * Link payloads live in the URL fragment (never sent to a server) or as a short share ID (?cv=<id>).
  *
+ *   ?cv=<short-id>                  short link backed by Cloudflare Worker + D1 (3-day TTL)
  *   #cv=<url-encoded JSON>          easiest for chat assistants
  *   #cv=b64:<base64url UTF-8 JSON>  for assistants that can run code
- *   #cv=z:<base64url raw-deflate>   short links (this app's "Share link"; Python: zlib wbits=-15)
+ *   #cv=z:<base64url raw-deflate>   compact offline links (Python: zlib wbits=-15)
  *   #cv-src=<https URL to a .json>  e.g. a raw GitHub gist
  *   &mode=merge                     apply as a patch instead of replacing the whole CV
  */
@@ -15,6 +16,23 @@ export interface HandoffPayload {
   data: Record<string, unknown>
   mode: ApplyMode
   source: 'link' | 'remote'
+}
+
+export interface ShortShareResult {
+  url: string
+  id?: string
+  expiresAt?: number
+  renewToken?: string
+  isShort: boolean
+  deduplicated?: boolean
+}
+
+const SHORT_ID_RE = /^[0-9A-Za-z]{6,16}$/
+const MAX_INLINE_PHOTO_CHARS = 8192
+
+export function getShareApiBase(): string {
+  const raw = (import.meta.env?.VITE_SHARE_API_URL as string | undefined) || ''
+  return raw.trim().replace(/\/+$/, '')
 }
 
 /** Strips BOM, code fences, chat chatter and citation markers, then parses. */
@@ -58,6 +76,33 @@ export function looksLikeCvJson(text: string): boolean {
   return /"(cv|coverLetter|experiences|sectionsOrder)"\s*:/.test(text)
 }
 
+function stripEmptyAndIds(value: unknown, key?: string): unknown {
+  if (key === 'id' && typeof value === 'string') return undefined
+  if (key === 'photo' && typeof value === 'string' && value.startsWith('data:') && value.length > MAX_INLINE_PHOTO_CHARS) {
+    return undefined
+  }
+  if (value === '' || value === null || value === undefined) return undefined
+  if (Array.isArray(value)) {
+    const mapped = value.map((item) => stripEmptyAndIds(item)).filter((item) => item !== undefined)
+    return mapped.length ? mapped : undefined
+  }
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      const cleaned = stripEmptyAndIds(v, k)
+      if (cleaned !== undefined) out[k] = cleaned
+    }
+    return Object.keys(out).length ? out : undefined
+  }
+  return value
+}
+
+/** Removes redundant IDs, empty fields, and oversized inline data-URI photos before sharing. */
+export function compactStateForShare(state: unknown): Record<string, unknown> {
+  const cleaned = stripEmptyAndIds(state)
+  return (cleaned && typeof cleaned === 'object' && !Array.isArray(cleaned) ? cleaned : {}) as Record<string, unknown>
+}
+
 function b64urlToBytes(s: string): Uint8Array {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '')
   const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))
@@ -77,13 +122,30 @@ async function pipeBytes(bytes: Uint8Array, stream: CompressionStream | Decompre
   return new Uint8Array(await new Response(out).arrayBuffer())
 }
 
-async function decodeValue(value: string): Promise<Record<string, unknown>> {
+async function fetchShortSharePayload(id: string): Promise<Record<string, unknown>> {
+  const apiBase = getShareApiBase()
+  if (!apiBase) throw new Error('share_api_unconfigured')
+  const res = await fetch(`${apiBase}/api/shares/${encodeURIComponent(id)}`)
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({})) as { error?: string }
+    throw new Error(err.error || `HTTP ${res.status}`)
+  }
+  const body = (await res.json()) as { payload?: string }
+  if (!body.payload) throw new Error('invalid_format')
+  const bytes = await pipeBytes(b64urlToBytes(body.payload), new DecompressionStream('deflate-raw'))
+  return parseCvJsonText(new TextDecoder().decode(bytes))
+}
+
+async function decodeValue(value: string): Promise<{ data: Record<string, unknown>; source: 'link' | 'remote' }> {
+  if (SHORT_ID_RE.test(value)) {
+    return { data: await fetchShortSharePayload(value), source: 'remote' }
+  }
   if (value.startsWith('z:')) {
     const bytes = await pipeBytes(b64urlToBytes(value.slice(2)), new DecompressionStream('deflate-raw'))
-    return parseCvJsonText(new TextDecoder().decode(bytes))
+    return { data: parseCvJsonText(new TextDecoder().decode(bytes)), source: 'link' }
   }
   if (value.startsWith('b64:')) {
-    return parseCvJsonText(new TextDecoder().decode(b64urlToBytes(value.slice(4))))
+    return { data: parseCvJsonText(new TextDecoder().decode(b64urlToBytes(value.slice(4)))), source: 'link' }
   }
   const plain = value.startsWith('json:') ? value.slice(5) : value
   let decoded = plain
@@ -92,7 +154,7 @@ async function decodeValue(value: string): Promise<Record<string, unknown>> {
   } catch {
     /* assistants sometimes paste raw JSON with a stray %; parse as-is */
   }
-  return parseCvJsonText(decoded)
+  return { data: parseCvJsonText(decoded), source: 'link' }
 }
 
 /** Splits "#cv=...&mode=merge" without breaking JSON that contains "&". */
@@ -110,32 +172,118 @@ function readFragment(hash: string): { key: string; value: string; mode: ApplyMo
   return { key: m[1] as string, value, mode }
 }
 
-/** Reads a handoff from the current URL fragment. Returns null when there is none. */
-export async function readHandoffFromUrl(hash = window.location.hash): Promise<HandoffPayload | null> {
+/** Reads a handoff from the URL fragment (#cv=...) or query string (?cv=...). Returns null when there is none. */
+export async function readHandoffFromUrl(
+  hash = window.location.hash,
+  search = window.location.search,
+): Promise<HandoffPayload | null> {
   const frag = readFragment(hash)
-  if (!frag || !frag.value) return null
-  if (frag.key === 'cv-src') {
-    const url = decodeURIComponent(frag.value)
-    if (!/^https:\/\//i.test(url)) throw new Error('cv-src must be an https URL')
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`Could not fetch ${url}: HTTP ${res.status}`)
-    const data = parseCvJsonText(await res.text())
-    return { data, mode: frag.mode ?? inferMode(data), source: 'remote' }
+  if (frag && frag.value) {
+    if (frag.key === 'cv-src') {
+      const url = decodeURIComponent(frag.value)
+      if (!/^https:\/\//i.test(url)) throw new Error('cv-src must be an https URL')
+      const res = await fetch(url)
+      if (!res.ok) throw new Error(`Could not fetch ${url}: HTTP ${res.status}`)
+      const data = parseCvJsonText(await res.text())
+      return { data, mode: frag.mode ?? inferMode(data), source: 'remote' }
+    }
+    const { data, source } = await decodeValue(frag.value)
+    return { data, mode: frag.mode ?? inferMode(data), source }
   }
-  const data = await decodeValue(frag.value)
-  return { data, mode: frag.mode ?? inferMode(data), source: 'link' }
+
+  const params = new URLSearchParams(search)
+  const qCv = params.get('cv')
+  if (!qCv) return null
+  const qMode = params.get('mode')
+  const mode = qMode === 'merge' || qMode === 'replace' ? qMode : null
+  const { data, source } = await decodeValue(qCv)
+  return { data, mode: mode ?? inferMode(data), source }
 }
 
 /** Removes the payload from the address bar so a reload does not re-import it. */
 export function clearHandoffFromUrl() {
-  const url = window.location.pathname + window.location.search
+  const params = new URLSearchParams(window.location.search)
+  params.delete('cv')
+  params.delete('mode')
+  const qs = params.toString()
+  const url = window.location.pathname + (qs ? `?${qs}` : '')
   window.history.replaceState(null, '', url)
 }
 
-/** Builds a compact share link (raw deflate + base64url) for the given state. */
-export async function buildShareLink(state: unknown): Promise<string> {
-  const bytes = new TextEncoder().encode(JSON.stringify(state))
+/** Compresses a CV state into a raw-deflate base64url string. */
+export async function packState(state: unknown): Promise<string> {
+  const compact = compactStateForShare(state)
+  const bytes = new TextEncoder().encode(JSON.stringify(compact))
   const packed = await pipeBytes(bytes, new CompressionStream('deflate-raw'))
+  return bytesToB64url(packed)
+}
+
+/** Builds a compact offline share link (raw deflate + base64url) for the given state. */
+export async function buildShareLink(state: unknown): Promise<string> {
+  const packed = await packState(state)
   const base = window.location.origin + (import.meta.env.BASE_URL || '/')
-  return `${base}#cv=z:${bytesToB64url(packed)}`
+  return `${base}#cv=z:${packed}`
+}
+
+/**
+ * Creates a short (?cv=<id>) share link via the Cloudflare Worker API.
+ * Falls back to an offline #cv=z:... link when the API is unconfigured, offline, or rate-limited.
+ */
+export async function buildShortShareLink(state: unknown): Promise<ShortShareResult> {
+  const packed = await packState(state)
+  const base = window.location.origin + (import.meta.env.BASE_URL || '/')
+  const fallbackUrl = `${base}#cv=z:${packed}`
+  const apiBase = getShareApiBase()
+  if (!apiBase) return { url: fallbackUrl, isShort: false }
+
+  try {
+    const res = await fetch(`${apiBase}/api/shares`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payload: packed }),
+    })
+    if (!res.ok) return { url: fallbackUrl, isShort: false }
+    const data = (await res.json()) as {
+      id?: string
+      expiresAt?: number
+      renewToken?: string
+      deduplicated?: boolean
+    }
+    if (!data.id) return { url: fallbackUrl, isShort: false }
+    return {
+      url: `${base}?cv=${data.id}`,
+      id: data.id,
+      expiresAt: data.expiresAt,
+      renewToken: data.renewToken,
+      isShort: true,
+      deduplicated: data.deduplicated,
+    }
+  } catch {
+    return { url: fallbackUrl, isShort: false }
+  }
+}
+
+/** Extends the TTL of a short share link by another 3 days. */
+export async function renewShortShare(id: string, renewToken: string): Promise<{ id: string; expiresAt: number }> {
+  const apiBase = getShareApiBase()
+  if (!apiBase) throw new Error('share_api_unconfigured')
+  const res = await fetch(`${apiBase}/api/shares/${encodeURIComponent(id)}/renew`, {
+    method: 'POST',
+    headers: { 'X-Renew-Token': renewToken },
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({})) as { error?: string }
+    throw new Error(err.error || `HTTP ${res.status}`)
+  }
+  return (await res.json()) as { id: string; expiresAt: number }
+}
+
+/** Deletes a short share link from the server using its creator renewToken. */
+export async function deleteShortShare(id: string, renewToken: string): Promise<void> {
+  const apiBase = getShareApiBase()
+  if (!apiBase) return
+  await fetch(`${apiBase}/api/shares/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { 'X-Renew-Token': renewToken },
+  })
 }
