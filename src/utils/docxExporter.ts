@@ -6,10 +6,12 @@ import {
   AlignmentType,
   BorderStyle,
   ExternalHyperlink,
+  Tab,
   TabStopType,
-  TabStopPosition,
+  type IFontAttributesProperties,
+  type IRunOptions,
 } from 'docx'
-import type { CVData, CoverLetterData } from '@/types/cv'
+import type { BulletPart, CVData, CoverLetterData } from '@/types/cv'
 import { cleanUrl, parseRichText } from '@/utils/richText'
 
 /** Maps the PDF font choice to a font Word is likely to have. */
@@ -57,6 +59,8 @@ interface ExportDocxOptions {
   experienceCompanyMode?: 'separate-titles' | 'single-title'
   /** 'harvard' uses a thin black rule under headings; 'modern' a thicker grey one. */
   template?: 'harvard' | 'modern'
+  /** Uses the Python reference's contact style, heading case, and Projects page. */
+  referenceLayout?: boolean
   /** Typography sizing overrides. */
   typography: {
     /** Font size for normal body text in points. */
@@ -65,6 +69,8 @@ interface ExportDocxOptions {
     title: number
     /** Font size for contact info details. */
     contactInfo: number
+    /** Font size for the candidate name in points. */
+    name?: number
   }
 }
 
@@ -72,14 +78,14 @@ interface ExportDocxOptions {
  * Parses markdown inline styles in a string and generates corresponding Word TextRuns.
  *
  * @param text - The raw string with markdown symbols.
- * @param fontName - Font family name.
+ * @param fontName - Font family name or Word script-specific font configuration.
  * @param size - Half-points size.
  * @param options - Additional styling controls.
  * @returns Array of docx {@link TextRun} components.
  */
 function createRichTextRuns(
   text: string,
-  fontName: string,
+  fontName: string | IFontAttributesProperties,
   size: number,
   options?: { defaultBold?: boolean; defaultColor?: string },
 ): TextRun[] {
@@ -97,42 +103,31 @@ function createRichTextRuns(
   })
 }
 
-/**
- * One line with runs on the left and runs pushed to the right margin by a right-aligned tab stop.
- * Word's own resume templates do this; ATS parsers read it in order, unlike layout tables.
- */
-const A4_WIDTH_TWIPS = 11906 // 21.0cm
-const A4_HEIGHT_TWIPS = 16838 // 29.7cm
-const MARGIN_TOP_BOTTOM_TWIPS = 737 // 1.3cm
-const MARGIN_LEFT_RIGHT_TWIPS = 907 // 1.6cm
-const CONTENT_WIDTH_TWIPS = A4_WIDTH_TWIPS - MARGIN_LEFT_RIGHT_TWIPS * 2 // 10092 twips (17.8cm)
+const A4_WIDTH_TWIPS = 11906 // 21.0 cm
+const A4_HEIGHT_TWIPS = 16838 // 29.7 cm
+const MARGIN_TOP_BOTTOM_TWIPS = 737 // 1.3 cm
+const MARGIN_LEFT_RIGHT_TWIPS = 907 // 1.6 cm
+const CONTENT_WIDTH_TWIPS = 10091 // 17.8 cm, rounded separately from the page margins
+const BULLET_INDENTS = { l1: 312, l2: 624, l3: 1080 } // Level 1 is 0.55 cm
+const BULLET_HANGING = 181 // 0.32 cm
+const CV_TEXT_COLOR = '111111'
 
+/** Keeps dates or links at the right margin without putting CV text in a table. */
 function createTabbedLine(
-  leftRuns: any[],
-  rightRuns: any[],
+  left: readonly TextRun[],
+  right: readonly (TextRun | ExternalHyperlink)[],
   after: number,
   before = 0,
-  keepNext = true,
 ): Paragraph {
   return new Paragraph({
-    spacing: { before, after, line: 268 },
-    keepNext,
+    spacing: { before, after, line: 269 },
+    keepNext: true,
     tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_WIDTH_TWIPS }],
-    children: rightRuns.length ? [...leftRuns, new TextRun({ text: '\t' }), ...rightRuns] : leftRuns,
+    children: right.length ? [...left, new TextRun({ children: [new Tab()] }), ...right] : left,
   })
 }
 
-/**
- * Generates a Microsoft Word (.docx) document from CV data.
- *
- * @remarks
- * Replicates the structure, margins, font selections, and rich text styling of the PDF export.
- * Employs borderless 2-column tables to align position roles on the left and dates on the right.
- *
- * @param options - Core export options including candidate details and layout configs.
- * @returns A promise resolving to the exported Word Document Blob.
- * @throws {@link Error} If DOCX generation or packing fails.
- */
+/** Packs the CV as an editable Word document in the requested section order. */
 export async function exportDocx({
   cv,
   labels = {},
@@ -144,181 +139,142 @@ export async function exportDocx({
   typography,
   experienceHeaderStyle = 'classic',
   template = 'harvard',
+  referenceLayout = false,
 }: ExportDocxOptions): Promise<Blob> {
   const resolvedLabels = { ...DEFAULT_LABELS, ...labels }
-  const bodySize = typography.body * 2
-  const contactInfoSize = typography.contactInfo * 2
-  const titleSize = typography.title * 2
-
-  // Map font name
+  const bodySize = Math.round(typography.body * 2)
+  const contactSize = Math.round(typography.contactInfo * 2)
+  const titleSize = Math.round(typography.title * 2)
   const fontName = docxFontName(selectedFont, customFontName)
+  const font = { ascii: fontName, hAnsi: fontName, cs: fontName }
   const harvard = template === 'harvard'
-
-  const children: any[] = []
+  const children: Paragraph[] = []
   let pageBreakPending = false
   let hasRenderedSection = false
 
-  // 1. Name Header
-  if (cv.name?.trim()) {
-    children.push(
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 80 },
-        children: [
-          new TextRun({
-            text: cv.name.trim().toUpperCase(),
-            bold: true,
-            size: titleSize + 6,
-            font: fontName,
-          }),
-        ],
-      }),
-    )
+  /** Supplies the CV face, size, and color even when a viewer applies default styles. */
+  const textRun = (text: string, options: IRunOptions = {}) =>
+    new TextRun({ text, font, size: bodySize, color: CV_TEXT_COLOR, ...options })
+
+  /** Applies the CV font and color to the editor's inline markup. */
+  const richRuns = (text: string, defaultBold = false) =>
+    createRichTextRuns(text, font, bodySize, { defaultBold, defaultColor: CV_TEXT_COLOR })
+
+  /** Builds a clickable link for regular editor documents. */
+  const hyperlink = (url: string, label: string, size = bodySize) => new ExternalHyperlink({
+    link: cleanUrl(url),
+    children: [textRun(label, { size, color: '115BCA', underline: {} })],
+  })
+
+  /** Uses a tab so the first text line and subsequent wrapped lines share an indent. */
+  function addBullet(text: string, level: 'l1' | 'l2' | 'l3', after: number, underHeader = false) {
+    const left = BULLET_INDENTS[level] + (underHeader ? 180 : 0)
+    const glyph = bulletChars[level] || { l1: '•', l2: '◦', l3: '▪' }[level]
+    children.push(new Paragraph({
+      indent: { left, hanging: BULLET_HANGING },
+      spacing: { before: 0, after, line: 269 },
+      tabStops: [{ type: TabStopType.LEFT, position: left }],
+      children: [
+        new TextRun({ font, size: bodySize, color: CV_TEXT_COLOR, children: [glyph, new Tab()] }),
+        ...richRuns(text),
+      ],
+    }))
+  }
+
+  /** Renders editor bullet levels and keeps a subheading with the following item. */
+  function addBullets(rows: BulletPart[], after: number) {
+    const hasHeader = rows.some(({ type, text }) => type === 'header' && text?.trim())
+    for (const bullet of rows) {
+      const text = bullet.text?.trim()
+      if (!text) continue
+      if (bullet.type === 'header') {
+        children.push(new Paragraph({
+          spacing: { before: 80, after: 40, line: 269 },
+          keepNext: true,
+          children: richRuns(text, true),
+        }))
+      } else {
+        const level = bullet.type === 'l2' || bullet.type === 'l3' ? bullet.type : 'l1'
+        addBullet(text, level, after, hasHeader)
+      }
+    }
+  }
+
+  /** Consumes a pending manual break only when an eligible section renders. */
+  function addSectionTitle(title: string) {
+    const pageBreakBefore = pageBreakPending && hasRenderedSection
+    children.push(new Paragraph({
+      spacing: { before: pageBreakBefore ? 0 : 160, after: 80, line: 264 },
+      keepNext: true,
+      pageBreakBefore,
+      border: {
+        bottom: {
+          color: harvard ? '000000' : '333333',
+          space: harvard ? 2 : 4,
+          style: BorderStyle.SINGLE,
+          size: harvard ? 6 : 12,
+        },
+      },
+      children: [textRun(referenceLayout ? title.toUpperCase() : title, { bold: true, size: titleSize })],
+    }))
+    pageBreakPending = false
+    hasRenderedSection = true
+  }
+
+  const name = cv.name?.trim()
+  if (name) {
+    children.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 40 },
+      children: [textRun(referenceLayout ? name : name.toUpperCase(), {
+        bold: true,
+        size: Math.round((typography.name ?? 18) * 2),
+      })],
+    }))
   }
   if (cv.title?.trim()) {
     children.push(new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { after: 60 },
-      children: [new TextRun({ text: cv.title.trim(), size: bodySize + 2, font: fontName })],
+      children: [textRun(cv.title.trim(), { size: bodySize + 2 })],
     }))
   }
 
-  // 2. Personal Info line 1: location | email | phone
-  const contactParts = [cv.location, cv.email, cv.phone].filter((p) => p?.trim())
-  if (contactParts.length) {
-    children.push(
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 40 },
-        children: [
-          new TextRun({
-            text: contactParts.join('  |  '),
-            size: contactInfoSize,
-            font: fontName,
-            color: '333333',
-          }),
-        ],
-      }),
-    )
+  const gitHubUrl = cv.github?.trim() || ''
+  const gitHubLabel = cv.github_placeholder?.trim() || gitHubUrl
+  const contact = [cv.location, cv.email, cv.phone].map((value) => value?.trim()).filter(Boolean)
+  if (referenceLayout && gitHubLabel) contact.push(gitHubLabel)
+  if (contact.length) {
+    children.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 20, line: 264 },
+      children: [textRun(contact.join(' | '), { size: contactSize })],
+    }))
   }
 
-  // 3. Social Info line 2: github | website | linkedin (with hyperlinks)
-  const socialChildren: (TextRun | ExternalHyperlink)[] = []
-  let needsPipe = false
-
-  if (cv.github?.trim()) {
-    socialChildren.push(
-      new ExternalHyperlink({
-        children: [
-          new TextRun({
-            text: cv.github_placeholder || cv.github.trim(),
-            font: fontName,
-            size: contactInfoSize,
-            color: '115BCA',
-            underline: {},
-          }),
-        ],
-        link: cleanUrl(cv.github),
-      }),
-    )
-    needsPipe = true
+  const socials: (TextRun | ExternalHyperlink)[] = []
+  const profiles = [
+    ...(referenceLayout ? [] : [[gitHubUrl, gitHubLabel]]),
+    [cv.website, cv.website_placeholder],
+    [cv.linkedin, cv.linkedin_placeholder],
+  ]
+  for (const [url, placeholder] of profiles) {
+    const address = url?.trim() || ''
+    const label = placeholder?.trim() || address
+    if (!label) continue
+    if (socials.length) socials.push(textRun(' | ', { size: contactSize }))
+    socials.push(referenceLayout || !address
+      ? textRun(label, { size: contactSize })
+      : hyperlink(address, label, contactSize))
+  }
+  if (socials.length) {
+    children.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 80, line: 264 },
+      children: socials,
+    }))
   }
 
-  if (cv.website?.trim()) {
-    if (needsPipe) {
-      socialChildren.push(
-        new TextRun({ text: '  |  ', font: fontName, size: contactInfoSize, color: '333333' }),
-      )
-    }
-    socialChildren.push(
-      new ExternalHyperlink({
-        children: [
-          new TextRun({
-            text: cv.website_placeholder || cv.website.trim(),
-            font: fontName,
-            size: contactInfoSize,
-            color: '115BCA',
-            underline: {},
-          }),
-        ],
-        link: cleanUrl(cv.website),
-      }),
-    )
-    needsPipe = true
-  }
-
-  if (cv.linkedin?.trim()) {
-    if (needsPipe) {
-      socialChildren.push(
-        new TextRun({ text: '  |  ', font: fontName, size: contactInfoSize, color: '333333' }),
-      )
-    }
-    socialChildren.push(
-      new ExternalHyperlink({
-        children: [
-          new TextRun({
-            text: cv.linkedin_placeholder || cv.linkedin.trim(),
-            font: fontName,
-            size: contactInfoSize,
-            color: '115BCA',
-            underline: {},
-          }),
-        ],
-        link: cleanUrl(cv.linkedin),
-      }),
-    )
-  }
-
-  if (socialChildren.length) {
-    children.push(
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 80 },
-        children: socialChildren,
-      }),
-    )
-  } else if (contactParts.length) {
-    const lastP = children[children.length - 1]
-    if (lastP) {
-      children[children.length - 1] = new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 80 },
-        children: lastP.children,
-      })
-    }
-  }
-
-  // Helper to append a section title
-  const addSectionTitle = (title: string) => {
-    children.push(
-      new Paragraph({
-        spacing: { before: 160, after: 80, line: 264 },
-        keepNext: true,
-        pageBreakBefore: pageBreakPending && hasRenderedSection,
-        alignment: AlignmentType.LEFT,
-        border: {
-          bottom: {
-            color: harvard ? '000000' : '333333',
-            space: 4,
-            style: BorderStyle.SINGLE,
-            size: harvard ? 6 : 12,
-          },
-        },
-        children: [
-          new TextRun({
-            text: title,
-            bold: true,
-            size: titleSize,
-            font: fontName,
-          }),
-        ],
-      }),
-    )
-    pageBreakPending = false
-    hasRenderedSection = true
-  }
-
-  // Loop through sectionsOrder and render active sections
   sectionsOrder.forEach((secKey) => {
     if (secKey === 'page-break') {
       pageBreakPending = true
@@ -326,475 +282,145 @@ export async function exportDocx({
     }
     if (disabledSections.includes(secKey)) return
 
-    if (secKey === 'summary' && cv.summary?.trim()) {
-      addSectionTitle(resolvedLabels.summary)
-      children.push(
-        new Paragraph({
-          alignment: AlignmentType.JUSTIFIED,
-          spacing: { after: 120 },
-          children: createRichTextRuns(cv.summary.trim(), fontName, bodySize),
-        }),
-      )
+    if (secKey === 'summary' || secKey === 'objective') {
+      const text = cv[secKey]?.trim()
+      if (!text) return
+      addSectionTitle(resolvedLabels[secKey])
+      children.push(new Paragraph({
+        spacing: { before: 0, after: 60, line: 276 },
+        children: richRuns(text),
+      }))
     }
 
-    if (secKey === 'objective' && cv.objective?.trim()) {
-      addSectionTitle(resolvedLabels.objective)
-      children.push(
-        new Paragraph({
-          alignment: AlignmentType.JUSTIFIED,
-          spacing: { after: 120 },
-          children: createRichTextRuns(cv.objective.trim(), fontName, bodySize),
-        }),
-      )
-    }
-
-    if (secKey === 'skills' && cv.skills?.length) {
+    if (secKey === 'skills') {
+      const skills = cv.skills?.filter(({ skill, description }) => skill?.trim() || description?.trim())
+      if (!skills?.length) return
       addSectionTitle(resolvedLabels.skills)
-      cv.skills.forEach((entry) => {
-        const skill = entry.skill?.trim() || ''
-        const desc = entry.description?.trim() || ''
-        if (!skill && !desc) return
+      for (const item of skills) {
+        const label = item.skill?.trim() || ''
+        const detail = item.description?.trim() || ''
+        children.push(new Paragraph({
+          spacing: { before: 0, after: 30, line: 269 },
+          children: [
+            ...(label ? [textRun(detail ? `${label}: ` : label, { bold: true })] : []),
+            ...richRuns(detail),
+          ],
+        }))
+      }
+    }
 
-        let tempStr = skill ? `**${skill}**` : ''
-        tempStr += tempStr && desc ? `: ${desc}` : desc
-
-        children.push(
-          new Paragraph({
-            spacing: { after: 80 },
-            children: createRichTextRuns(tempStr, fontName, bodySize),
-          }),
-        )
+    if (secKey === 'experience') {
+      const entries = cv.experiences?.filter(({ position, company, dates, location, bullets }) =>
+        position?.trim() || company?.trim() || dates?.trim() || location?.trim() || bullets?.length,
+      )
+      if (!entries?.length) return
+      addSectionTitle(resolvedLabels.experience)
+      entries.forEach((entry, index) => {
+        const company = entry.company?.trim() || ''
+        const position = entry.position?.trim() || ''
+        const dates = entry.dates?.trim() || ''
+        const location = entry.location?.trim() || ''
+        const heading: TextRun[] = []
+        if (experienceHeaderStyle === 'one-line') {
+          if (company) heading.push(textRun(company, { bold: true }))
+          if (company && position) heading.push(textRun('  |  '))
+          if (position) heading.push(textRun(position, { bold: true }))
+        } else if (experienceHeaderStyle === 'role-company') {
+          if (position) heading.push(textRun(position, { bold: true }))
+          if (company) heading.push(textRun(position ? `, ${company}` : company))
+        } else {
+          if (company) heading.push(textRun(company, { bold: true }))
+          if (location) heading.push(textRun(company ? `, ${location}` : location, { italics: true }))
+        }
+        children.push(createTabbedLine(heading, dates ? [textRun(dates)] : [], 40, index === 0 ? 40 : 100))
+        if (experienceHeaderStyle === 'classic' && position) {
+          children.push(new Paragraph({
+            keepNext: true,
+            spacing: { before: 0, after: 40, line: 269 },
+            children: richRuns(position, true),
+          }))
+        }
+        addBullets(entry.bullets || [], 40)
       })
     }
 
-    if (secKey === 'experience' && cv.experiences?.length) {
-      const activeExps = cv.experiences.filter(
-        (exp) =>
-          exp.position?.trim() ||
-          exp.company?.trim() ||
-          exp.location?.trim() ||
-          exp.dates?.trim() ||
-          exp.bullets?.length,
+    if (secKey === 'projects') {
+      const entries = cv.projects?.filter(({ projectName, projectLink, dates, overview, technologies, bullets }) =>
+        projectName?.trim() || projectLink?.trim() || dates?.trim() || overview?.trim() ||
+        technologies?.trim() || bullets?.length,
       )
-      if (activeExps.length > 0) {
-        addSectionTitle(resolvedLabels.experience)
-        activeExps.forEach((entry, index) => {
-          const companyStr = entry.company?.trim() || ''
-          const posStr = entry.position?.trim() || ''
-          const datesStr = entry.dates?.trim() || ''
-          const locStr = entry.location?.trim() || ''
+      if (!entries?.length) return
+      if (referenceLayout && !sectionsOrder.includes('page-break')) pageBreakPending = true
+      addSectionTitle(resolvedLabels.projects)
+      if (cv.projectIntro?.trim()) {
+        children.push(new Paragraph({ keepNext: true, children: richRuns(cv.projectIntro.trim(), true) }))
+      }
+      entries.forEach((entry, index) => {
+        const title = entry.projectName?.trim() || ''
+        const dates = entry.dates?.trim() || ''
+        const url = entry.projectLink?.trim() || ''
+        const overview = entry.overview?.trim()
+        const technologies = entry.technologies?.trim()
+        const bullets = entry.bullets || []
+        const link = url ? hyperlink(url, url, bodySize - 2) : undefined
+        children.push(createTabbedLine(
+          title ? [textRun(title, { bold: true })] : [],
+          dates ? [textRun(dates)] : link ? [link] : [],
+          20,
+          index === 0 ? 20 : 80,
+        ))
+        if (overview) {
+          children.push(new Paragraph({
+            spacing: { before: 0, after: 30, line: 269 },
+            keepNext: !!technologies || bullets.some((bullet) => !!bullet.text?.trim()),
+            children: referenceLayout ? [textRun(overview)] : richRuns(overview),
+          }))
+        }
+        if (dates && link) children.push(new Paragraph({ children: [link] }))
+        if (technologies) addBullet(`**Technologies:** ${technologies}`, 'l1', 30)
+        addBullets(bullets, 30)
+      })
+    }
 
-          if (index > 0) {
-            // Spacer between experience items
-            children.push(new Paragraph({ spacing: { before: 120 } }))
-          }
-
-          if (experienceHeaderStyle === 'one-line') {
-            const leftRuns = []
-            if (companyStr) leftRuns.push(new TextRun({ text: companyStr, bold: true, font: fontName, size: bodySize }))
-            if (companyStr && posStr) leftRuns.push(new TextRun({ text: '  |  ', font: fontName, size: bodySize }))
-            if (posStr) leftRuns.push(new TextRun({ text: posStr, italics: true, font: fontName, size: bodySize }))
-            const rightRuns = datesStr ? [new TextRun({ text: datesStr, font: fontName, size: bodySize })] : []
-            children.push(createTabbedLine(leftRuns, rightRuns, 40))
-          } else if (experienceHeaderStyle === 'role-company') {
-            const leftRuns = []
-            if (posStr) {
-              leftRuns.push(
-                new TextRun({
-                  text: posStr,
-                  bold: true,
-                  font: fontName,
-                  size: bodySize,
-                }),
-              )
-            }
-            if (companyStr) {
-              if (posStr) {
-                leftRuns.push(new TextRun({ text: ', ', font: fontName, size: bodySize }))
-              }
-              leftRuns.push(
-                new TextRun({
-                  text: companyStr,
-                  font: fontName,
-                  size: bodySize,
-                }),
-              )
-            }
-
-            const rightRuns = []
-            if (datesStr) {
-              rightRuns.push(
-                new TextRun({
-                  text: datesStr,
-                  font: fontName,
-                  size: bodySize,
-                  color: '333333',
-                }),
-              )
-            }
-
-            children.push(
-              createTabbedLine(leftRuns, rightRuns, 40),
-            )
-          } else {
-            // Classic style
-            // Company Name & Location on left, Dates on right (2-column table)
-            const leftRuns = []
-            if (companyStr) {
-              leftRuns.push(
-                new TextRun({
-                  text: companyStr,
-                  bold: true,
-                  font: fontName,
-                  size: bodySize,
-                }),
-              )
-            }
-            if (locStr) {
-              if (companyStr) {
-                leftRuns.push(new TextRun({ text: ', ', font: fontName, size: bodySize }))
-              }
-              leftRuns.push(
-                new TextRun({
-                  text: locStr,
-                  italics: true,
-                  font: fontName,
-                  size: bodySize,
-                }),
-              )
-            }
-
-            const rightRuns = []
-            if (datesStr) {
-              rightRuns.push(
-                new TextRun({
-                  text: datesStr,
-                  font: fontName,
-                  size: bodySize,
-                  color: '333333',
-                }),
-              )
-            }
-
-            children.push(
-              createTabbedLine(leftRuns, rightRuns, 40),
-            )
-
-            // Position line below header
-            if (posStr) {
-              children.push(
-                new Paragraph({
-                  spacing: { after: 80 },
-                  children: createRichTextRuns(posStr, fontName, bodySize, { defaultBold: true }),
-                }),
-              )
-            }
-          }
-
-          // Bullets
-          if (entry.bullets?.length) {
-            const hasHeader = entry.bullets.some((b) => b.type === 'header' && b.text?.trim())
-            entry.bullets.forEach((bullet) => {
-              const textVal = bullet.text?.trim()
-              if (!textVal) return
-
-              if (bullet.type === 'header') {
-                children.push(
-                  new Paragraph({
-                    spacing: { before: 80, after: 40 },
-                    children: createRichTextRuns(textVal, fontName, bodySize, {
-                      defaultBold: true,
-                    }),
-                  }),
-                )
-              } else {
-                let level: 1 | 2 | 3 = 1
-                let bulletChar = bulletChars.l1 || '•'
-                if (bullet.type === 'l2') {
-                  level = 2
-                  bulletChar = bulletChars.l2 || '◦'
-                } else if (bullet.type === 'l3') {
-                  level = 3
-                  bulletChar = bulletChars.l3 || '▪'
-                }
-
-                const baseIndent = hasHeader ? 180 : 0
-                let leftIndent = 312 + baseIndent
-                if (level === 2) leftIndent = 624 + baseIndent
-                if (level === 3) leftIndent = 1080 + baseIndent
-
-                children.push(
-                  new Paragraph({
-                    indent: {
-                      left: leftIndent,
-                      hanging: 180,
-                    },
-                    spacing: { before: 40, after: 40 },
-                    children: [
-                      new TextRun({
-                        text: bulletChar + '   ',
-                        font: fontName,
-                        size: bodySize,
-                      }),
-                      ...createRichTextRuns(textVal, fontName, bodySize),
-                    ],
-                  }),
-                )
-              }
-            })
-          }
-        })
+    if (secKey === 'education') {
+      const entries = cv.educations?.filter(({ university, degree, gpa, graduationDate }) =>
+        university?.trim() || degree?.trim() || gpa?.trim() || graduationDate?.trim(),
+      )
+      if (!entries?.length) return
+      addSectionTitle(resolvedLabels.education)
+      for (const entry of entries) {
+        const university = entry.university?.trim()
+        const date = entry.graduationDate?.trim()
+        const gpa = entry.gpa?.trim()
+        const detail = [entry.degree?.trim(), gpa && `GPA: ${gpa}`].filter(Boolean).join(' - ')
+        children.push(createTabbedLine(
+          university ? [textRun(referenceLayout ? university.toUpperCase() : university, { bold: true })] : [],
+          date ? [textRun(date)] : [],
+          20,
+          20,
+        ))
+        if (detail) {
+          children.push(new Paragraph({
+            spacing: { before: 0, after: 40, line: 269 },
+            children: richRuns(detail),
+          }))
+        }
       }
     }
 
-    if (secKey === 'projects' && cv.projects?.length) {
-      const activeProjs = cv.projects.filter(
-        (proj) => proj.projectName?.trim() || proj.bullets?.length,
+    if (secKey === 'certificates') {
+      const entries = cv.certificates?.filter((entry) =>
+        entry.certName?.trim() || entry['issuer/description']?.trim() || entry.certDate?.trim(),
       )
-      if (activeProjs.length > 0) {
-        addSectionTitle(resolvedLabels.projects)
-        if (cv.projectIntro?.trim()) children.push(new Paragraph({ children: createRichTextRuns(`**${cv.projectIntro.trim()}**`, fontName, bodySize) }))
-        activeProjs.forEach((entry, index) => {
-          const nameStr = entry.projectName?.trim() || ''
-          const linkStr = entry.projectLink?.trim() || ''
-
-          if (index > 0) {
-            children.push(new Paragraph({ spacing: { before: 120 } }))
-          }
-
-          // Project Name on left, Link on right (2-column table)
-          const leftRuns = []
-          if (nameStr) {
-            leftRuns.push(
-              new TextRun({
-                text: nameStr,
-                bold: true,
-                font: fontName,
-                size: bodySize,
-              }),
-            )
-          }
-
-          const rightRuns = []
-          if (entry.dates?.trim()) rightRuns.push(new TextRun({ text: entry.dates.trim(), font: fontName, size: bodySize }))
-          else if (linkStr) {
-            rightRuns.push(
-              new ExternalHyperlink({
-                children: [
-                  new TextRun({
-                    text: linkStr,
-                    font: fontName,
-                    size: bodySize - 2, // slightly smaller matching PDF
-                    color: '115BCA',
-                    underline: {},
-                  }),
-                ],
-                link: cleanUrl(linkStr),
-              }),
-            )
-          }
-
-          children.push(
-            createTabbedLine(leftRuns, rightRuns, 60),
-          )
-          if (entry.overview?.trim()) children.push(new Paragraph({ children: createRichTextRuns(entry.overview.trim(), fontName, bodySize) }))
-          if (entry.dates?.trim() && linkStr) {
-            children.push(new Paragraph({ children: [new ExternalHyperlink({
-              children: [new TextRun({ text: linkStr, font: fontName, size: bodySize - 2, color: '115BCA', underline: {} })],
-              link: cleanUrl(linkStr),
-            })] }))
-          }
-          if (entry.technologies?.trim()) {
-            children.push(
-              new Paragraph({
-                indent: { left: 360, hanging: 180 },
-                spacing: { before: 40, after: 40 },
-                children: [
-                  new TextRun({ text: (bulletChars.l1 || '•') + '   ', font: fontName, size: bodySize }),
-                  ...createRichTextRuns(`**Technologies:** ${entry.technologies.trim()}`, fontName, bodySize),
-                ],
-              }),
-            )
-          }
-
-          // Bullets
-          if (entry.bullets?.length) {
-            const hasHeader = entry.bullets.some((b) => b.type === 'header' && b.text?.trim())
-            entry.bullets.forEach((bullet) => {
-              const textVal = bullet.text?.trim()
-              if (!textVal) return
-
-              if (bullet.type === 'header') {
-                children.push(
-                  new Paragraph({
-                    spacing: { before: 80, after: 40 },
-                    children: createRichTextRuns(textVal, fontName, bodySize, {
-                      defaultBold: true,
-                    }),
-                  }),
-                )
-              } else {
-                let level: 1 | 2 | 3 = 1
-                let bulletChar = bulletChars.l1 || '•'
-                if (bullet.type === 'l2') {
-                  level = 2
-                  bulletChar = bulletChars.l2 || '◦'
-                } else if (bullet.type === 'l3') {
-                  level = 3
-                  bulletChar = bulletChars.l3 || '▪'
-                }
-
-                const baseIndent = hasHeader ? 180 : 0
-                let leftIndent = 312 + baseIndent
-                if (level === 2) leftIndent = 624 + baseIndent
-                if (level === 3) leftIndent = 1080 + baseIndent
-
-                children.push(
-                  new Paragraph({
-                    indent: {
-                      left: leftIndent,
-                      hanging: 180,
-                    },
-                    spacing: { before: 40, after: 40 },
-                    children: [
-                      new TextRun({
-                        text: bulletChar + '   ',
-                        font: fontName,
-                        size: bodySize,
-                      }),
-                      ...createRichTextRuns(textVal, fontName, bodySize),
-                    ],
-                  }),
-                )
-              }
-            })
-          }
-        })
-      }
-    }
-
-    if (secKey === 'education' && cv.educations?.length) {
-      const activeEdus = cv.educations.filter(
-        (edu) => edu.university?.trim() || edu.degree?.trim() || edu.graduationDate?.trim(),
-      )
-      if (activeEdus.length > 0) {
-        addSectionTitle(resolvedLabels.education)
-        activeEdus.forEach((entry, index) => {
-          const uniStr = entry.university?.trim() || ''
-          const degStr = entry.degree?.trim() || ''
-          const gpaStr = entry.gpa?.trim() || ''
-          const gradStr = entry.graduationDate?.trim() || ''
-
-          if (index > 0) {
-            children.push(new Paragraph({ spacing: { before: 100 } }))
-          }
-
-          // University on left, Graduation date on right
-          const leftRuns = []
-          if (uniStr) {
-            leftRuns.push(
-              new TextRun({
-                text: uniStr,
-                bold: true,
-                font: fontName,
-                size: bodySize,
-              }),
-            )
-          }
-
-          const rightRuns = []
-          if (gradStr) {
-            rightRuns.push(
-              new TextRun({
-                text: gradStr,
-                font: fontName,
-                size: bodySize,
-                color: '333333',
-              }),
-            )
-          }
-
-          children.push(
-            createTabbedLine(leftRuns, rightRuns, 40),
-          )
-
-          // Degree and GPA line
-          let detailStr = degStr
-          if (gpaStr) {
-            if (detailStr) {
-              detailStr += ` - GPA: ${gpaStr}`
-            } else {
-              detailStr = `GPA: ${gpaStr}`
-            }
-          }
-
-          if (detailStr) {
-            children.push(
-              new Paragraph({
-                spacing: { after: 80 },
-                children: createRichTextRuns(detailStr, fontName, bodySize),
-              }),
-            )
-          }
-        })
-      }
-    }
-
-    if (secKey === 'certificates' && cv.certificates?.length) {
-      const activeCerts = cv.certificates.filter(
-        (cert) =>
-          cert.certName?.trim() || cert.certDate?.trim() || cert['issuer/description']?.trim(),
-      )
-      if (activeCerts.length > 0) {
-        addSectionTitle(resolvedLabels.certificates)
-        activeCerts.forEach((entry, index) => {
-          const nameStr = entry.certName?.trim() || ''
-          const issuerStr = entry['issuer/description']?.trim() || ''
-          const dateStr = entry.certDate?.trim() || ''
-
-          if (index > 0) {
-            children.push(new Paragraph({ spacing: { before: 80 } }))
-          }
-
-          // Certificate Name on left, Date on right
-          const leftRuns = []
-          if (nameStr) {
-            leftRuns.push(
-              new TextRun({
-                text: nameStr,
-                bold: true,
-                font: fontName,
-                size: bodySize,
-              }),
-            )
-          }
-
-          const rightRuns = []
-          if (dateStr) {
-            rightRuns.push(
-              new TextRun({
-                text: dateStr,
-                font: fontName,
-                size: bodySize,
-                color: '333333',
-              }),
-            )
-          }
-
-          children.push(
-            createTabbedLine(leftRuns, rightRuns, 40),
-          )
-
-          // Issuer line below
-          if (issuerStr) {
-            children.push(
-              new Paragraph({
-                spacing: { after: 60 },
-                children: createRichTextRuns(issuerStr, fontName, bodySize),
-              }),
-            )
-          }
-        })
+      if (!entries?.length) return
+      addSectionTitle(resolvedLabels.certificates)
+      for (const entry of entries) {
+        const name = entry.certName?.trim()
+        const issuer = entry['issuer/description']?.trim()
+        const date = entry.certDate?.trim()
+        const heading = name ? [textRun(name, { bold: true })] : []
+        if (issuer) heading.push(textRun(name ? `, ${issuer}` : issuer))
+        children.push(createTabbedLine(heading, date ? [textRun(date)] : [], 40, 20))
       }
     }
 
@@ -863,15 +489,8 @@ export async function exportDocx({
     styles: {
       default: {
         document: {
-          run: {
-            font: fontName,
-            size: bodySize,
-          },
-          paragraph: {
-            spacing: {
-              line: 268,
-            },
-          },
+          run: { font, size: bodySize, color: CV_TEXT_COLOR },
+          paragraph: { spacing: { after: 200, line: 276 } },
         },
       },
     },
@@ -879,10 +498,7 @@ export async function exportDocx({
       {
         properties: {
           page: {
-            size: {
-              width: A4_WIDTH_TWIPS,
-              height: A4_HEIGHT_TWIPS,
-            },
+            size: { width: A4_WIDTH_TWIPS, height: A4_HEIGHT_TWIPS },
             margin: {
               top: MARGIN_TOP_BOTTOM_TWIPS,
               bottom: MARGIN_TOP_BOTTOM_TWIPS,

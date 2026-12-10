@@ -502,6 +502,7 @@ ${groupedContinuation ? '' : sameCompany ? `      <div class="item-subheader">
 
 // DOCX Export
 async function executeDocxDownload(filename: string) {
+  const referenceLayout = store.referenceDocxLayout
   const defaultLabels = (CV_LANGUAGE_SECTION_LABELS[store.language] ||
     CV_LANGUAGE_SECTION_LABELS.English) as Record<SectionKey, string>
   const sectionLabels = {
@@ -515,15 +516,13 @@ async function executeDocxDownload(filename: string) {
       (store.customSectionLabels.certificates ?? '').trim() || defaultLabels.certificates,
   }
 
-  const safeMultiplier = Math.min(1.6, Math.max(0.8, store.sizeMultiplier))
-  const bodySize = Math.max(10, Math.round(10 * safeMultiplier))
-  const titleSize = Math.round(14 * safeMultiplier)
-  const contactInfoSize = Math.max(9, Math.round(bodySize * 0.9))
+  const safeMultiplier = referenceLayout ? 1 : Math.min(1.6, Math.max(0.8, store.sizeMultiplier))
 
   const typography = {
-    body: bodySize,
-    title: titleSize,
-    contactInfo: contactInfoSize,
+    body: 9.5 * safeMultiplier,
+    title: 10.5 * safeMultiplier,
+    contactInfo: 9.5 * safeMultiplier,
+    name: 18 * safeMultiplier,
   }
 
   try {
@@ -532,13 +531,14 @@ async function executeDocxDownload(filename: string) {
       labels: sectionLabels,
       sectionsOrder: store.sectionsOrder,
       disabledSections: store.disabledSections,
-      selectedFont: store.selectedFont,
+      selectedFont: referenceLayout ? 'notosans' : store.selectedFont,
       customFontName: store.customFontName,
-      bulletChars: store.bulletChars,
+      bulletChars: referenceLayout ? undefined : store.bulletChars,
       typography,
-      experienceHeaderStyle: store.experienceHeaderStyle,
+      experienceHeaderStyle: referenceLayout ? 'one-line' : store.experienceHeaderStyle,
       experienceCompanyMode: store.experienceCompanyMode,
-      template: store.template,
+      template: referenceLayout ? 'harvard' : store.template,
+      referenceLayout,
     })
     saveAs(blob, `${filename}.docx`)
   } catch (err) {

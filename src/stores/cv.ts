@@ -212,6 +212,9 @@ export const useCVStore = defineStore('cv', () => {
   /** Reactive reference containing all cover letter details. */
   const coverLetterData = ref<CoverLetterData>({ ...EMPTY_COVER_LETTER })
 
+  /** Remembers an imported Python layout for CV DOCX export. */
+  const referenceDocxLayout = ref(false)
+
   /** General scaling multiplier for fonts and margins in output PDF/DOCX files. */
   const sizeMultiplier = ref(Number(getLocal('cv_sizeMultiplier', '1')))
   /** Font family selection. Defaults to the v1.0.1 NotoSans/Calibri face. */
@@ -328,14 +331,20 @@ export const useCVStore = defineStore('cv', () => {
    */
   function loadCv(data: Record<string, unknown>) {
     if (!data) return
+    let referencePayload = false
     if (data.content && typeof data.content === 'object') {
       const content = data.content as Record<string, unknown>
       const layout = (content.layout ?? {}) as Record<string, unknown>
       data = { ...content, ...layout, customSectionLabels: layout.sectionLabels, ...((data.config as Record<string, unknown>) ?? {}) }
     } else if (data.layout && typeof data.layout === 'object') {
       const layout = data.layout as Record<string, unknown>
+      referencePayload = Array.isArray(layout.sectionsOrder) &&
+        !('coverLetter' in data) && !('experienceCompanyMode' in layout)
       data = { ...data, ...layout, customSectionLabels: layout.sectionLabels }
     }
+    referenceDocxLayout.value = typeof data.referenceDocxLayout === 'boolean'
+      ? data.referenceDocxLayout
+      : referencePayload
     const source = (data.cv ?? data) as Record<string, unknown>
 
     const rawExp = Array.isArray(source.experiences)
@@ -670,6 +679,7 @@ export const useCVStore = defineStore('cv', () => {
     return JSON.parse(
       JSON.stringify({
         cv: cvData.value,
+        referenceDocxLayout: referenceDocxLayout.value || undefined,
         coverLetter: coverLetterData.value,
         template: template.value,
         avatarStyle: avatarStyle.value,
@@ -704,6 +714,7 @@ export const useCVStore = defineStore('cv', () => {
 
   function exportConfig(): Record<string, unknown> {
     return JSON.parse(JSON.stringify({
+      referenceDocxLayout: referenceDocxLayout.value || undefined,
       template: template.value,
       language: language.value,
       sizeMultiplier: sizeMultiplier.value,
@@ -809,6 +820,7 @@ export const useCVStore = defineStore('cv', () => {
     uiLanguage,
     editorMode,
     sectionsOrder,
+    referenceDocxLayout,
     disabledSections,
     experienceHeaderStyle,
     experienceCompanyMode,
