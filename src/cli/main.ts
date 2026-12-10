@@ -3,9 +3,12 @@ import { basename, dirname, extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
 import { auditCv } from '@/utils/cvAudit'
+import { exportCoverLetterDocx, exportDocx } from '@/utils/docxExporter'
+import { normalizeCoverLetter } from '@/utils/coverLetterData'
 import { renderCoverLetterPdf } from '@/utils/pdf/renderCoverLetter'
 import { renderCv } from '@/utils/pdf/renderCv'
 import type { CoverLetterData } from '@/types/cv'
+import { DEFAULT_CV_TEMPLATE } from '@/types/cv'
 import { normalizePayload, validatePayload } from './payload'
 import { validateFormatConfig, type CvFormatConfig } from './format'
 
@@ -17,9 +20,10 @@ Usage:
   fynx-cv audit <content.json|preview-link> [--config <config.json>] [--font-regular <font.ttf> --font-bold <font.ttf>] [--jd <job-description.txt>] [--json]
   fynx-cv link <content.json> [--config <config.json>] [--base <url>] [--api <url>]
   fynx-cv share <content.json> [--config <config.json>] [--base <url>] [--api <url>]
-  fynx-cv create <content.json|preview-link> [--config <config.json>] [--font-regular <font.ttf> --font-bold <font.ttf>] --output <cv.pdf> [--cover-letter-output <letter.pdf>] [--api <url>]
+  fynx-cv create <content.json|preview-link> [--config <config.json>] --output <cv.pdf|cv.docx> [--cover-letter-output <path>] [--api <url>]
 
-When content.json includes a written cover letter, create also renders a sibling *_Cover_Letter.pdf unless --cover-letter-output sets another path.
+The output extension selects PDF or DOCX. A written cover letter is exported in the same format as a sibling *_Cover_Letter file unless --cover-letter-output sets another path.
+For custom PDF fonts, pass --font-regular <font.ttf> and --font-bold <font.ttf>.
 The CLI validates structure and CV quality. Truth still comes from the fact bank used by the agent skill.`
 const DEFAULT_SHARE_API = 'https://cv-editor-share-worker.phambuinamphuong.workers.dev'
 
@@ -46,11 +50,25 @@ function hasCoverLetterContent(letter?: CoverLetterData): letter is CoverLetterD
   )
 }
 
-function defaultCoverLetterOutput(cvOutput: string) {
-  const output = resolve(cvOutput)
-  const extension = extname(output)
-  const stem = basename(output, extension)
-  return resolve(dirname(output), `${stem}_Cover_Letter.pdf`)
+/** Resolves both artifacts before rendering and keeps the cover letter in the requested format. */
+function createOutputPaths(output: string | undefined, format: 'pdf' | 'docx', coverLetter?: CoverLetterData) {
+  if (!output) throw new Error('create requires --output <cv.pdf|cv.docx>')
+  const outputPath = resolve(output)
+  const extension = extname(outputPath)
+  const letter = hasCoverLetterContent(coverLetter) ? coverLetter : undefined
+  const letterOption = option('--cover-letter-output')
+  if (letterOption && !letter) {
+    throw new Error('--cover-letter-output requires non-empty coverLetter content in content.json')
+  }
+  const letterOutput = letter ? resolve(letterOption ?? resolve(
+    dirname(outputPath),
+    `${basename(outputPath, extension)}_Cover_Letter.${format}`,
+  )) : undefined
+  if (letterOutput === outputPath) throw new Error('CV and cover letter outputs must be different files')
+  if (format === 'docx' && letterOption && extname(letterOption).toLowerCase() !== '.docx') {
+    throw new Error('--cover-letter-output must have a .docx extension for Word export')
+  }
+  return { outputPath, letter, letterOutput }
 }
 
 async function decodePreviewLink(link: string, api: string): Promise<unknown> {
@@ -159,7 +177,13 @@ async function main() {
   }
   if (errors.length) throw new Error(errors.join('\n'))
 
-  const payload = normalizePayload(raw, suppliedConfig as CvFormatConfig | undefined)
+  const createOutput = command === 'create' ? option('--output') : undefined
+  const format = extname(createOutput ?? '').toLowerCase() === '.docx' ? 'docx' : 'pdf'
+  const payload = normalizePayload(
+    raw,
+    suppliedConfig as CvFormatConfig | undefined,
+    format === 'docx' ? DEFAULT_CV_TEMPLATE : undefined,
+  )
   if (command === 'link') {
     const base = option('--base') ?? 'https://cv-editor.fynx.io.vn'
     try {
@@ -183,6 +207,25 @@ async function main() {
       process.stderr.write(`Share Worker unavailable (${error instanceof Error ? error.message : String(error)}); using an offline link.\n`)
       process.stdout.write(`${shareLink(payload, base)}\n`)
     }
+    return
+  }
+
+  const coverLetter = format === 'docx' && payload.coverLetter
+    ? normalizeCoverLetter(payload.coverLetter, payload.cv)
+    : payload.coverLetter
+  const outputs = command === 'create' ? createOutputPaths(createOutput, format, coverLetter) : undefined
+  if (outputs && format === 'docx') {
+    const { outputPath, letter, letterOutput } = outputs
+    const cv = await exportDocx(payload)
+    const cover = letter && letterOutput ? await exportCoverLetterDocx({
+      coverLetter: letter,
+      selectedFont: payload.selectedFont,
+      customFontName: payload.customFontName,
+      sizeMultiplier: payload.sizeMultiplier,
+    }) : undefined
+    await writeFile(outputPath, Buffer.from(await cv.arrayBuffer()))
+    if (cover && letterOutput) await writeFile(letterOutput, Buffer.from(await cover.arrayBuffer()))
+    jsonOutput({ ok: true, output: outputPath, coverLetterOutput: letterOutput })
     return
   }
 
@@ -248,21 +291,8 @@ async function main() {
     return
   }
 
-  if (command === 'create') {
-    const output = option('--output')
-    if (!output) throw new Error('create requires --output <cv.pdf>')
-    const outputPath = resolve(output)
-    const letterOutputOption = option('--cover-letter-output')
-    const includeCoverLetter = hasCoverLetterContent(payload.coverLetter)
-    const coverLetter = includeCoverLetter ? payload.coverLetter! : undefined
-    if (letterOutputOption && !includeCoverLetter) {
-      throw new Error('--cover-letter-output requires non-empty coverLetter content in content.json')
-    }
-    const letterOutput = includeCoverLetter
-      ? resolve(letterOutputOption ?? defaultCoverLetterOutput(outputPath))
-      : undefined
-    if (letterOutput === outputPath) throw new Error('CV and cover letter outputs must be different files')
-
+  if (outputs) {
+    const { outputPath, letter: coverLetter, letterOutput } = outputs
     await writeFile(outputPath, Buffer.from(rendered.doc.output('arraybuffer')))
 
     const result: Record<string, unknown> = {

@@ -1,6 +1,7 @@
 import type { AvatarStyle, BulletChars, CoverLetterData, CVData, CvTemplate, ExperienceCompanyMode, ExperienceHeaderStyle, SectionKey } from '@/types/cv'
-import { CV_LANGUAGE_SECTION_LABELS, DEFAULT_AVATAR_STYLE, DEFAULT_SECTION_LABELS } from '@/types/cv'
+import { CV_LANGUAGE_SECTION_LABELS, DEFAULT_AVATAR_STYLE, DEFAULT_SECTION_LABELS, DEFAULT_SECTIONS_ORDER } from '@/types/cv'
 import { DEFAULT_FORMAT_CONFIG, validateFormatConfig, type CvFormatConfig } from './format'
+import { isReferenceDocxContent } from '@/utils/referenceDocxLayout'
 
 export interface CvPayload {
   cv: CVData
@@ -18,6 +19,7 @@ export interface CvPayload {
   bulletChars: BulletChars
   customSectionLabels: Record<SectionKey, string>
   avatarStyle: AvatarStyle
+  referenceDocxLayout: boolean
 }
 
 const SECTION_KEYS: SectionKey[] = ['summary', 'objective', 'skills', 'experience', 'projects', 'education', 'certificates', 'page-break']
@@ -127,7 +129,8 @@ export function validatePayload(value: unknown): string[] {
   return errors
 }
 
-export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig): CvPayload {
+/** Normalizes the CLI input while retaining the caller's default for older combined JSON. */
+export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig, defaultTemplate: CvTemplate = 'harvard'): CvPayload {
   const errors = validatePayload(value)
   if (errors.length) throw new Error(errors.join('\n'))
   const wrapper = value as Record<string, unknown>
@@ -146,12 +149,15 @@ export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig
   return {
     cv: raw.cv as unknown as CVData,
     coverLetter: isRecord(raw.coverLetter) ? (raw.coverLetter as unknown as CoverLetterData) : undefined,
-    template: format.template === 'modern' ? 'modern' : 'harvard',
+    template: format.template === 'modern' || format.template === 'harvard' ? format.template : defaultTemplate,
+    referenceDocxLayout: typeof format.referenceDocxLayout === 'boolean'
+      ? format.referenceDocxLayout
+      : isReferenceDocxContent(wrapper),
     language,
     sizeMultiplier: typeof format.sizeMultiplier === 'number' ? format.sizeMultiplier : DEFAULT_FORMAT_CONFIG.sizeMultiplier,
     selectedFont: typeof format.selectedFont === 'string' ? format.selectedFont : DEFAULT_FORMAT_CONFIG.selectedFont,
     customFontName: typeof format.customFontName === 'string' ? format.customFontName : '',
-    sectionsOrder: Array.isArray(layout.sectionsOrder) ? (layout.sectionsOrder as SectionKey[]) : ['summary', 'experience', 'skills', 'education', 'projects', 'certificates', 'objective'],
+    sectionsOrder: Array.isArray(layout.sectionsOrder) ? (layout.sectionsOrder as SectionKey[]) : [...DEFAULT_SECTIONS_ORDER],
     disabledSections: Array.isArray(layout.disabledSections) ? (layout.disabledSections as SectionKey[]) : ['objective'],
     experienceHeaderStyle: format.experienceHeaderStyle === 'role-company' || format.experienceHeaderStyle === 'one-line' ? format.experienceHeaderStyle : 'classic',
     experienceCompanyMode: layout.experienceCompanyMode === 'single-title' || legacyCompanyMode === 'single-title' ? 'single-title' : 'separate-titles',

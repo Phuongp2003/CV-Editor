@@ -11,6 +11,7 @@ import {
   type IFontAttributesProperties,
   type IRunOptions,
 } from 'docx'
+import { CV_LANGUAGE_SECTION_LABELS } from '@/types/cv'
 import type { BulletPart, CVData, CoverLetterData } from '@/types/cv'
 import { cleanUrl, parseRichText } from '@/utils/richText'
 
@@ -42,7 +43,9 @@ interface ExportDocxOptions {
   /** The core CV resume data object. */
   cv: CVData
   /** Section heading overrides. */
-  labels?: Record<string, string>
+  customSectionLabels?: Partial<Record<string, string>>
+  /** Language used for the default section headings. */
+  language?: string
   /** Custom order to render the sections. */
   sectionsOrder: string[]
   /** List of disabled/hidden sections. */
@@ -55,23 +58,12 @@ interface ExportDocxOptions {
   bulletChars?: { l1: string; l2: string; l3: string }
   /** Experience header layout; one-line = COMPANY | Title + dates, no location. */
   experienceHeaderStyle?: 'classic' | 'role-company' | 'one-line'
-  /** Whether consecutive roles at one company render as separate titles or one grouped entry. */
-  experienceCompanyMode?: 'separate-titles' | 'single-title'
   /** 'harvard' uses a thin black rule under headings; 'modern' a thicker grey one. */
   template?: 'harvard' | 'modern'
   /** Uses the Python reference's contact style, heading case, and Projects page. */
-  referenceLayout?: boolean
-  /** Typography sizing overrides. */
-  typography: {
-    /** Font size for normal body text in points. */
-    body: number
-    /** Font size for headers in points. */
-    title: number
-    /** Font size for contact info details. */
-    contactInfo: number
-    /** Font size for the candidate name in points. */
-    name?: number
-  }
+  referenceDocxLayout?: boolean
+  /** Typography scale for standard CVs. Reference layout always uses the reference sizes. */
+  sizeMultiplier: number
 }
 
 /**
@@ -111,6 +103,7 @@ const CONTENT_WIDTH_TWIPS = 10091 // 17.8 cm, rounded separately from the page m
 const BULLET_INDENTS = { l1: 312, l2: 624, l3: 1080 } // Level 1 is 0.55 cm
 const BULLET_HANGING = 181 // 0.32 cm
 const CV_TEXT_COLOR = '111111'
+const DEFAULT_BULLET_CHARS = { l1: '•', l2: '◦', l3: '▪' }
 
 /** Keeps dates or links at the right margin without putting CV text in a table. */
 function createTabbedLine(
@@ -130,22 +123,32 @@ function createTabbedLine(
 /** Packs the CV as an editable Word document in the requested section order. */
 export async function exportDocx({
   cv,
-  labels = {},
+  customSectionLabels = {},
+  language = 'English',
   sectionsOrder,
   disabledSections,
   selectedFont,
   customFontName,
-  bulletChars = { l1: '•', l2: '◦', l3: '▪' },
-  typography,
-  experienceHeaderStyle = 'classic',
-  template = 'harvard',
-  referenceLayout = false,
+  bulletChars: configuredBullets,
+  sizeMultiplier,
+  experienceHeaderStyle: configuredHeader = 'classic',
+  template: configuredTemplate = 'harvard',
+  referenceDocxLayout: referenceLayout = false,
 }: ExportDocxOptions): Promise<Blob> {
-  const resolvedLabels = { ...DEFAULT_LABELS, ...labels }
-  const bodySize = Math.round(typography.body * 2)
-  const contactSize = Math.round(typography.contactInfo * 2)
-  const titleSize = Math.round(typography.title * 2)
-  const fontName = docxFontName(selectedFont, customFontName)
+  const defaultLabels = CV_LANGUAGE_SECTION_LABELS[language] ?? CV_LANGUAGE_SECTION_LABELS.English
+  const resolvedLabels = { ...DEFAULT_LABELS, ...defaultLabels }
+  for (const key of Object.keys(DEFAULT_LABELS) as (keyof typeof DEFAULT_LABELS)[]) {
+    const label = customSectionLabels[key]?.trim()
+    if (label) resolvedLabels[key] = label
+  }
+  const scale = referenceLayout ? 1 : Math.min(1.6, Math.max(0.8, sizeMultiplier))
+  const bodySize = Math.round(19 * scale)
+  const contactSize = bodySize
+  const titleSize = Math.round(21 * scale)
+  const fontName = referenceLayout ? 'Noto Sans' : docxFontName(selectedFont, customFontName)
+  const experienceHeaderStyle = referenceLayout ? 'one-line' : configuredHeader
+  const template = referenceLayout ? 'harvard' : configuredTemplate
+  const bulletChars = referenceLayout ? DEFAULT_BULLET_CHARS : configuredBullets ?? DEFAULT_BULLET_CHARS
   const font = { ascii: fontName, hAnsi: fontName, cs: fontName }
   const harvard = template === 'harvard'
   const children: Paragraph[] = []
@@ -169,7 +172,7 @@ export async function exportDocx({
   /** Uses a tab so the first text line and subsequent wrapped lines share an indent. */
   function addBullet(text: string, level: 'l1' | 'l2' | 'l3', after: number, underHeader = false) {
     const left = BULLET_INDENTS[level] + (underHeader ? 180 : 0)
-    const glyph = bulletChars[level] || { l1: '•', l2: '◦', l3: '▪' }[level]
+    const glyph = bulletChars[level] || DEFAULT_BULLET_CHARS[level]
     children.push(new Paragraph({
       indent: { left, hanging: BULLET_HANGING },
       spacing: { before: 0, after, line: 269 },
@@ -228,7 +231,7 @@ export async function exportDocx({
       spacing: { before: 0, after: 40 },
       children: [textRun(referenceLayout ? name : name.toUpperCase(), {
         bold: true,
-        size: Math.round((typography.name ?? 18) * 2),
+        size: Math.round(36 * scale),
       })],
     }))
   }
@@ -433,7 +436,7 @@ export async function exportDocx({
           ? !!section?.skills?.some((skill) => skill.skill.trim() || skill.description.trim())
           : !!section?.entries.length
       if (section && hasContent) {
-        addSectionTitle(labels[secKey] || section.title)
+        addSectionTitle(customSectionLabels[secKey]?.trim() || section.title)
         if (preset === 'summary') {
           children.push(new Paragraph({ spacing: { after: 60 }, children: createRichTextRuns(section.summaryText!.trim(), fontName, bodySize) }))
         } else if (preset === 'skills') {

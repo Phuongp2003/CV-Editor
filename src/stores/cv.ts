@@ -16,8 +16,10 @@ import type {
   ExperienceHeaderStyle,
   ExperienceCompanyMode,
 } from '@/types/cv'
-import { DEFAULT_SECTIONS_ORDER, DEFAULT_AVATAR_STYLE } from '@/types/cv'
+import { DEFAULT_SECTIONS_ORDER, DEFAULT_AVATAR_STYLE, DEFAULT_CV_TEMPLATE } from '@/types/cv'
 import { normalizeFontChoice } from '@/utils/fonts'
+import { isReferenceDocxContent } from '@/utils/referenceDocxLayout'
+import { normalizeCoverLetter } from '@/utils/coverLetterData'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -239,7 +241,7 @@ export const useCVStore = defineStore('cv', () => {
   const experienceCompanyMode = ref<ExperienceCompanyMode>(getLocal('cv_experienceCompanyMode', 'separate-titles') as ExperienceCompanyMode)
   const sectionBreakWrap = ref(getLocal('cv_sectionBreakWrap', 'false') === 'true')
   /** PDF layout: 'modern' preserves the original v1.0.1 output; 'harvard' remains an alternate. */
-  const template = ref<CvTemplate>((getLocal('cv_template', 'modern') as CvTemplate) || 'modern')
+  const template = ref<CvTemplate>((getLocal('cv_template', DEFAULT_CV_TEMPLATE) as CvTemplate) || DEFAULT_CV_TEMPLATE)
   /** Target job description, used by the CV check for keyword evidence. */
   const jobDescription = ref(getLocal('cv_jobDescription', ''))
   /** Page count of the last rendered PDF (filled by the renderer). */
@@ -331,15 +333,13 @@ export const useCVStore = defineStore('cv', () => {
    */
   function loadCv(data: Record<string, unknown>) {
     if (!data) return
-    let referencePayload = false
+    const referencePayload = isReferenceDocxContent(data)
     if (data.content && typeof data.content === 'object') {
       const content = data.content as Record<string, unknown>
       const layout = (content.layout ?? {}) as Record<string, unknown>
       data = { ...content, ...layout, customSectionLabels: layout.sectionLabels, ...((data.config as Record<string, unknown>) ?? {}) }
     } else if (data.layout && typeof data.layout === 'object') {
       const layout = data.layout as Record<string, unknown>
-      referencePayload = Array.isArray(layout.sectionsOrder) &&
-        !('coverLetter' in data) && !('experienceCompanyMode' in layout)
       data = { ...data, ...layout, customSectionLabels: layout.sectionLabels }
     }
     referenceDocxLayout.value = typeof data.referenceDocxLayout === 'boolean'
@@ -437,6 +437,7 @@ export const useCVStore = defineStore('cv', () => {
     if (data.language) language.value = data.language as string
     if (data.sizeMultiplier) sizeMultiplier.value = Number(data.sizeMultiplier)
     if (data.selectedFont) selectedFont.value = normalizeFontChoice(data.selectedFont as string)
+    if (typeof data.customFontName === 'string') customFontName.value = data.customFontName
     if (data.editorMode && (data.editorMode === 'tabs' || data.editorMode === 'outline')) {
       editorMode.value = data.editorMode as EditorMode
     }
@@ -504,31 +505,7 @@ export const useCVStore = defineStore('cv', () => {
       }
     }
 
-    const clSource = (data.coverLetter ?? {}) as Record<string, any>
-    const clHeader = (clSource.header ?? {}) as Record<string, any>
-    coverLetterData.value = {
-      header: {
-        senderName: clHeader.senderName || cvData.value.name || clHeader.name || '',
-        senderEmail: clHeader.senderEmail || cvData.value.email || clHeader.email || '',
-        senderPhone: clHeader.senderPhone || cvData.value.phone || clHeader.phone || '',
-        senderLocation: clHeader.senderLocation || cvData.value.location || clHeader.location || '',
-        date: clHeader.date || new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
-        recipientName: clHeader.recipientName || '',
-        recipientTitle: clHeader.recipientTitle || '',
-        recipientEmail: clHeader.recipientEmail || '',
-        companyName: clHeader.companyName || '',
-        companyAddress: clHeader.companyAddress || '',
-      },
-      greeting: clSource.greeting || '',
-      openingParagraph: clSource.openingParagraph || '',
-      bodyParagraphs: Array.isArray(clSource.bodyParagraphs)
-        ? [...clSource.bodyParagraphs]
-        : clSource.bodyParagraphs && typeof clSource.bodyParagraphs === 'string'
-        ? [clSource.bodyParagraphs]
-        : [''],
-      closingParagraph: clSource.closingParagraph || '',
-      signOff: clSource.signOff || '',
-    }
+    coverLetterData.value = normalizeCoverLetter(data.coverLetter, cvData.value)
   }
 
   /**

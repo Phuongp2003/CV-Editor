@@ -11,6 +11,7 @@
     "selectedFont": { "enum": ["notosans", "times", "arial", "garamond", "custom"], "default": "notosans" },
     "customFontName": { "type": "string" },
     "experienceHeaderStyle": { "enum": ["classic", "role-company", "one-line"], "default": "classic" },
+    "referenceDocxLayout": { "type": "boolean", "description": "Overrides Python reference formatting for CV DOCX output." },
     "sectionBreakWrap": { "type": "boolean", "default": false, "description": "When false, move whole list entries to a fresh page when they fit on one page; entries taller than a page can still split." },
     "bulletChars": { "type": "object", "required": ["l1", "l2", "l3"], "properties": { "l1": { "type": "string" }, "l2": { "type": "string" }, "l3": { "type": "string" } }, "additionalProperties": false },
     "avatarStyle": { "type": "object", "required": ["shape", "position", "size", "fit"], "properties": { "shape": { "enum": ["square", "rounded", "circle"] }, "position": { "enum": ["left", "right", "center"] }, "size": { "enum": ["sm", "md", "lg"] }, "fit": { "enum": ["cover", "contain"] } }, "additionalProperties": false }

@@ -38,6 +38,7 @@ export type CustomExperienceStyle = 'inherit' | 'hierarchy' | ExperienceHeaderSt
 
 /** PDF layout template. */
 export type CvTemplate = 'harvard' | 'modern'
+export const DEFAULT_CV_TEMPLATE: CvTemplate = 'modern'
 
 /** How the profile photo is drawn in the PDF. */
 export interface AvatarStyle {

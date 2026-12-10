@@ -502,43 +502,20 @@ ${groupedContinuation ? '' : sameCompany ? `      <div class="item-subheader">
 
 // DOCX Export
 async function executeDocxDownload(filename: string) {
-  const referenceLayout = store.referenceDocxLayout
-  const defaultLabels = (CV_LANGUAGE_SECTION_LABELS[store.language] ||
-    CV_LANGUAGE_SECTION_LABELS.English) as Record<SectionKey, string>
-  const sectionLabels = {
-    summary: (store.customSectionLabels.summary ?? '').trim() || defaultLabels.summary,
-    objective: (store.customSectionLabels.objective ?? '').trim() || defaultLabels.objective,
-    skills: (store.customSectionLabels.skills ?? '').trim() || defaultLabels.skills,
-    experience: (store.customSectionLabels.experience ?? '').trim() || defaultLabels.experience,
-    projects: (store.customSectionLabels.projects ?? '').trim() || defaultLabels.projects,
-    education: (store.customSectionLabels.education ?? '').trim() || defaultLabels.education,
-    certificates:
-      (store.customSectionLabels.certificates ?? '').trim() || defaultLabels.certificates,
-  }
-
-  const safeMultiplier = referenceLayout ? 1 : Math.min(1.6, Math.max(0.8, store.sizeMultiplier))
-
-  const typography = {
-    body: 9.5 * safeMultiplier,
-    title: 10.5 * safeMultiplier,
-    contactInfo: 9.5 * safeMultiplier,
-    name: 18 * safeMultiplier,
-  }
-
   try {
     const blob = await exportDocx({
       cv: store.cvData,
-      labels: sectionLabels,
+      customSectionLabels: store.customSectionLabels,
+      language: store.language,
       sectionsOrder: store.sectionsOrder,
       disabledSections: store.disabledSections,
-      selectedFont: referenceLayout ? 'notosans' : store.selectedFont,
+      selectedFont: store.selectedFont,
       customFontName: store.customFontName,
-      bulletChars: referenceLayout ? undefined : store.bulletChars,
-      typography,
-      experienceHeaderStyle: referenceLayout ? 'one-line' : store.experienceHeaderStyle,
-      experienceCompanyMode: store.experienceCompanyMode,
-      template: referenceLayout ? 'harvard' : store.template,
-      referenceLayout,
+      bulletChars: store.bulletChars,
+      sizeMultiplier: store.sizeMultiplier,
+      experienceHeaderStyle: store.experienceHeaderStyle,
+      template: store.template,
+      referenceDocxLayout: store.referenceDocxLayout,
     })
     saveAs(blob, `${filename}.docx`)
   } catch (err) {

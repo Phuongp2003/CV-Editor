@@ -1,3 +1,4 @@
+import { isBuiltin } from 'node:module'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 
@@ -16,7 +17,7 @@ export default defineConfig({
       fileName: () => 'fynx-cv.mjs',
     },
     rolldownOptions: {
-      external: [/^node:/],
+      external: isBuiltin,
       output: { banner: '#!/usr/bin/env node' },
     },
   },

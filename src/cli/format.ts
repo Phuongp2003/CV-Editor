@@ -1,5 +1,5 @@
 import type { AvatarStyle, BulletChars, CvTemplate, ExperienceHeaderStyle } from '@/types/cv'
-import { DEFAULT_AVATAR_STYLE } from '@/types/cv'
+import { DEFAULT_AVATAR_STYLE, DEFAULT_CV_TEMPLATE } from '@/types/cv'
 
 /** Formatting only. Section content, labels and order belong to the content document. */
 export interface CvFormatConfig {
@@ -12,10 +12,12 @@ export interface CvFormatConfig {
   sectionBreakWrap: boolean
   bulletChars: BulletChars
   avatarStyle: AvatarStyle
+  /** Selects Python reference formatting for CV DOCX exports. */
+  referenceDocxLayout?: boolean
 }
 
 export const DEFAULT_FORMAT_CONFIG: CvFormatConfig = {
-  template: 'modern',
+  template: DEFAULT_CV_TEMPLATE,
   language: 'English',
   sizeMultiplier: 1,
   selectedFont: 'notosans',
@@ -31,7 +33,12 @@ export function validateFormatConfig(value: unknown): string[] {
   const config = value as Record<string, unknown>
   const errors: string[] = []
   const allowed = new Set(Object.keys(DEFAULT_FORMAT_CONFIG))
-  for (const key of Object.keys(config)) if (!allowed.has(key) && key !== 'experienceCompanyMode') errors.push(`config.${key} is not a formatting option`)
+  for (const key of Object.keys(config)) {
+    if (!allowed.has(key) && key !== 'experienceCompanyMode' && key !== 'referenceDocxLayout') {
+      errors.push(`config.${key} is not a formatting option`)
+    }
+  }
+  if (config.referenceDocxLayout !== undefined && typeof config.referenceDocxLayout !== 'boolean') errors.push('config.referenceDocxLayout must be a boolean')
   if (config.experienceCompanyMode !== undefined && !['single-title', 'separate-titles'].includes(String(config.experienceCompanyMode))) errors.push('config.experienceCompanyMode is unsupported')
   for (const key of allowed) if (!(key in config)) errors.push(`config.${key} is required`)
   if (config.template !== 'harvard' && config.template !== 'modern') errors.push('config.template must be harvard or modern')
