@@ -273,33 +273,16 @@ export async function exportDocx({
     children.push(
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { after: 120 },
-        border: {
-          bottom: {
-            color: '222222',
-            space: 8,
-            style: BorderStyle.SINGLE,
-            size: 16, // 2pt bottom line matching PDF
-          },
-        },
+        spacing: { after: 80 },
         children: socialChildren,
       }),
     )
   } else if (contactParts.length) {
-    // If no social links but contact info exists, add border to contact info
     const lastP = children[children.length - 1]
     if (lastP) {
       children[children.length - 1] = new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { after: 120 },
-        border: {
-          bottom: {
-            color: '222222',
-            space: 8,
-            style: BorderStyle.SINGLE,
-            size: 16,
-          },
-        },
+        spacing: { after: 80 },
         children: lastP.children,
       })
     }
@@ -536,8 +519,8 @@ export async function exportDocx({
                 }
 
                 const baseIndent = hasHeader ? 180 : 0
-                let leftIndent = 360 + baseIndent
-                if (level === 2) leftIndent = 720 + baseIndent
+                let leftIndent = 312 + baseIndent
+                if (level === 2) leftIndent = 624 + baseIndent
                 if (level === 3) leftIndent = 1080 + baseIndent
 
                 children.push(
@@ -662,8 +645,8 @@ export async function exportDocx({
                 }
 
                 const baseIndent = hasHeader ? 180 : 0
-                let leftIndent = 360 + baseIndent
-                if (level === 2) leftIndent = 720 + baseIndent
+                let leftIndent = 312 + baseIndent
+                if (level === 2) leftIndent = 624 + baseIndent
                 if (level === 3) leftIndent = 1080 + baseIndent
 
                 children.push(
@@ -884,6 +867,11 @@ export async function exportDocx({
             font: fontName,
             size: bodySize,
           },
+          paragraph: {
+            spacing: {
+              line: 268,
+            },
+          },
         },
       },
     },
@@ -1097,6 +1085,11 @@ export async function exportCoverLetterDocx({
           run: {
             font: fontName,
             size: bodySize,
+          },
+          paragraph: {
+            spacing: {
+              line: 268,
+            },
           },
         },
       },
