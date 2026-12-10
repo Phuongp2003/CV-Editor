@@ -741,8 +741,10 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
       heading('education')
       rows.forEach((e, i) => {
         if (i > 0) y += L.entryGap
-        drawSplitLine(`**${o.template === 'harvard' ? org(e.university.trim()) : e.university.trim()}**`, 'normal', e.graduationDate.trim())
-        const degree = [e.degree.trim(), e.gpa.trim() && `GPA: ${e.gpa.trim().replace(/^GPA:?\s*/i, '')}`].filter(Boolean).join('. ')
+        const uni = e.university?.trim() || ''
+        drawSplitLine(`**${o.template === 'harvard' ? org(uni) : uni}**`, 'normal', e.graduationDate?.trim() || '')
+        const gpa = e.gpa?.trim() || ''
+        const degree = [e.degree?.trim() || '', gpa && `GPA: ${gpa.replace(/^GPA:?\s*/i, '')}`].filter(Boolean).join('. ')
         if (degree) drawWords(richWords(o.template === 'harvard' ? `*${degree}*` : degree), left, width, L.lineH, L.body, false)
       })
     },
@@ -773,7 +775,7 @@ export function renderCv(o: RenderCvOptions): RenderCvResult {
     if (key === 'skills') return cv.skills.some((skill) => skill.skill.trim() || skill.description.trim())
     if (key === 'experience') return cv.experiences.some((entry) => entry.company.trim() || entry.position.trim() || entry.bullets.length > 0)
     if (key === 'projects') return cv.projects.some((project) => project.projectName.trim() || project.overview?.trim() || project.bullets.length > 0)
-    if (key === 'education') return cv.educations.some((entry) => entry.university.trim() || entry.degree.trim())
+    if (key === 'education') return cv.educations.some((entry) => entry.university?.trim() || entry.degree?.trim())
     if (key === 'certificates') return cv.certificates.some((entry) => entry.certName.trim())
     return false
   }
