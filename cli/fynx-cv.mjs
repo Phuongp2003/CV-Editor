@@ -19460,9 +19460,11 @@ function bl(e) {
 		education() {
 			let n = t.educations.filter((e) => e.university?.trim() || e.degree?.trim());
 			n.length && (re("education"), n.forEach((t, n) => {
-				n > 0 && (p += a.entryGap), N(`**${e.template === "harvard" ? W(t.university.trim()) : t.university.trim()}**`, "normal", t.graduationDate.trim());
-				let r = [t.degree.trim(), t.gpa.trim() && `GPA: ${t.gpa.trim().replace(/^GPA:?\s*/i, "")}`].filter(Boolean).join(". ");
-				r && M(_l(e.template === "harvard" ? `*${r}*` : r), l, d, a.lineH, a.body, !1);
+				n > 0 && (p += a.entryGap);
+				let r = t.university?.trim() || "";
+				N(`**${e.template === "harvard" ? W(r) : r}**`, "normal", t.graduationDate?.trim() || "");
+				let i = t.gpa?.trim() || "", o = [t.degree?.trim() || "", i && `GPA: ${i.replace(/^GPA:?\s*/i, "")}`].filter(Boolean).join(". ");
+				o && M(_l(e.template === "harvard" ? `*${o}*` : o), l, d, a.lineH, a.body, !1);
 			}));
 		},
 		certificates() {
@@ -19477,7 +19479,7 @@ function bl(e) {
 		if (!n) return !1;
 		let r = n.preset ?? "experience";
 		return r === "summary" ? !!n.summaryText?.trim() : r === "skills" ? !!n.skills?.some((e) => e.skill.trim() || e.description.trim()) : n.entries.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0);
-	}, ve = (e) => e === "summary" ? !!t.summary?.trim() : e === "objective" ? !!t.objective?.trim() : e === "skills" ? t.skills.some((e) => e.skill.trim() || e.description.trim()) : e === "experience" ? t.experiences.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0) : e === "projects" ? t.projects.some((e) => e.projectName.trim() || e.overview?.trim() || e.bullets.length > 0) : e === "education" ? t.educations.some((e) => e.university.trim() || e.degree.trim()) : e === "certificates" ? t.certificates.some((e) => e.certName.trim()) : !1;
+	}, ve = (e) => e === "summary" ? !!t.summary?.trim() : e === "objective" ? !!t.objective?.trim() : e === "skills" ? t.skills.some((e) => e.skill.trim() || e.description.trim()) : e === "experience" ? t.experiences.some((e) => e.company.trim() || e.position.trim() || e.bullets.length > 0) : e === "projects" ? t.projects.some((e) => e.projectName.trim() || e.overview?.trim() || e.bullets.length > 0) : e === "education" ? t.educations.some((e) => e.university?.trim() || e.degree?.trim()) : e === "certificates" ? t.certificates.some((e) => e.certName.trim()) : !1;
 	return e.sectionsOrder.forEach((n) => {
 		if (n === "page-break") {
 			ge = he;
