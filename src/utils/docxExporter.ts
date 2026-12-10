@@ -101,11 +101,24 @@ function createRichTextRuns(
  * One line with runs on the left and runs pushed to the right margin by a right-aligned tab stop.
  * Word's own resume templates do this; ATS parsers read it in order, unlike layout tables.
  */
-function createTabbedLine(leftRuns: any[], rightRuns: any[], after: number): Paragraph {
+const A4_WIDTH_TWIPS = 11906 // 21.0cm
+const A4_HEIGHT_TWIPS = 16838 // 29.7cm
+const MARGIN_TOP_BOTTOM_TWIPS = 737 // 1.3cm
+const MARGIN_LEFT_RIGHT_TWIPS = 907 // 1.6cm
+const CONTENT_WIDTH_TWIPS = A4_WIDTH_TWIPS - MARGIN_LEFT_RIGHT_TWIPS * 2 // 10092 twips (17.8cm)
+
+function createTabbedLine(
+  leftRuns: any[],
+  rightRuns: any[],
+  after: number,
+  before = 0,
+  keepNext = true,
+): Paragraph {
   return new Paragraph({
-    spacing: { after },
-    tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
-    children: rightRuns.length ? [...leftRuns, new TextRun({ text: '	' }), ...rightRuns] : leftRuns,
+    spacing: { before, after, line: 268 },
+    keepNext,
+    tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_WIDTH_TWIPS }],
+    children: rightRuns.length ? [...leftRuns, new TextRun({ text: '\t' }), ...rightRuns] : leftRuns,
   })
 }
 
@@ -296,7 +309,8 @@ export async function exportDocx({
   const addSectionTitle = (title: string) => {
     children.push(
       new Paragraph({
-        spacing: { before: 240, after: 100 },
+        spacing: { before: 160, after: 80, line: 264 },
+        keepNext: true,
         pageBreakBefore: pageBreakPending && hasRenderedSection,
         alignment: AlignmentType.LEFT,
         border: {
@@ -877,11 +891,15 @@ export async function exportDocx({
       {
         properties: {
           page: {
+            size: {
+              width: A4_WIDTH_TWIPS,
+              height: A4_HEIGHT_TWIPS,
+            },
             margin: {
-              top: 1440, // 1 inch (standard)
-              bottom: 1440,
-              left: 1440,
-              right: 1440,
+              top: MARGIN_TOP_BOTTOM_TWIPS,
+              bottom: MARGIN_TOP_BOTTOM_TWIPS,
+              left: MARGIN_LEFT_RIGHT_TWIPS,
+              right: MARGIN_LEFT_RIGHT_TWIPS,
             },
           },
         },
