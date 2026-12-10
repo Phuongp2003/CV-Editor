@@ -403,6 +403,7 @@ const translations = {
     import_pick_hint: "Or drop it anywhere on the page.",
     or: "or",
     import_paste_placeholder: "Paste JSON or the AI reply here...",
+    import_cv: "Import CV",
   },
 
   Vietnamese: {
@@ -803,6 +804,7 @@ const translations = {
     import_pick_hint: "Hoặc thả file vào bất kỳ đâu trên trang.",
     or: "hoặc",
     import_paste_placeholder: "Dán JSON hoặc câu trả lời của AI vào đây...",
+    import_cv: "Nhập CV",
   },
 } as const
 
