@@ -1,61 +1,142 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Fynx CV content",
+  "$id": "https://cv-editor.fynx.io.vn/ai/schema.json",
+  "title": "CV Editor payload",
+  "description": "Import payload for https://cv-editor.fynx.io.vn/. All top-level keys are optional; in merge mode only the keys you send change. Writing rules: https://cv-editor.fynx.io.vn/ai/cv-writing-rules.md",
   "type": "object",
-  "required": ["cv"],
   "properties": {
     "cv": {
       "type": "object",
-      "required": ["name", "email", "phone", "experiences", "projects", "skills", "educations", "certificates"],
       "properties": {
         "name": { "type": "string" },
-        "title": { "type": "string" },
         "email": { "type": "string" },
         "phone": { "type": "string" },
+        "location": { "type": "string", "description": "City, Country" },
+        "linkedin": { "type": "string", "description": "Full URL" },
+        "linkedin_placeholder": { "type": "string", "description": "Short display text, e.g. linkedin.com/in/name" },
+        "github": { "type": "string", "description": "Full URL" },
+        "github_placeholder": { "type": "string" },
+        "website": { "type": "string", "description": "Full URL" },
+        "website_placeholder": { "type": "string" },
+        "objective": { "type": "string", "description": "Two lines max. Enable objective OR summary, not both." },
         "summary": { "type": "string" },
-        "objective": { "type": "string" },
-        "experiences": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
-        "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
-        "projectIntro": { "type": "string" },
-        "skills": { "type": "array" },
-        "educations": { "type": "array" },
-        "certificates": { "type": "array" },
-        "customSections": { "type": "array", "items": { "$ref": "#/$defs/customSection" } }
+        "experiences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": { "type": "string" },
+              "company": { "type": "string" },
+              "location": { "type": "string" },
+              "dates": { "type": "string", "description": "One format everywhere, e.g. 07/2025 - Present" },
+              "bullets": { "$ref": "#/$defs/bullets" }
+            },
+            "required": ["position", "company", "dates", "bullets"]
+          }
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "projectName": { "type": "string" },
+              "projectLink": { "type": "string" },
+              "bullets": { "$ref": "#/$defs/bullets" }
+            },
+            "required": ["projectName", "bullets"]
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "skill": { "type": "string", "description": "Group name, e.g. Backend" },
+              "description": { "type": "string", "description": "Comma-separated items, target stack first" }
+            },
+            "required": ["skill", "description"]
+          }
+        },
+        "educations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "university": { "type": "string" },
+              "degree": { "type": "string" },
+              "gpa": { "type": "string" },
+              "graduationDate": { "type": "string" }
+            }
+          }
+        },
+        "certificates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "certName": { "type": "string" },
+              "issuer/description": { "type": "string" },
+              "certDate": { "type": "string" }
+            }
+          }
+        }
       }
     },
-    "coverLetter": { "type": "object" },
-    "layout": {
+    "coverLetter": {
       "type": "object",
       "properties": {
-        "sectionsOrder": { "type": "array", "description": "Ordered built-in and custom sections; may contain the layout-only page-break marker once.", "items": { "type": "string" } },
-        "disabledSections": { "type": "array", "items": { "type": "string" } },
-        "sectionLabels": { "type": "object", "additionalProperties": { "type": "string" } },
-        "experienceCompanyMode": { "enum": ["separate-titles", "single-title"], "default": "separate-titles" }
-      },
-      "additionalProperties": false
-    }
+        "header": {
+          "type": "object",
+          "properties": {
+            "senderName": { "type": "string" },
+            "senderEmail": { "type": "string" },
+            "senderPhone": { "type": "string" },
+            "senderLocation": { "type": "string" },
+            "date": { "type": "string" },
+            "recipientName": { "type": "string" },
+            "recipientTitle": { "type": "string" },
+            "recipientEmail": { "type": "string" },
+            "companyName": { "type": "string" },
+            "companyAddress": { "type": "string" }
+          }
+        },
+        "greeting": { "type": "string" },
+        "openingParagraph": { "type": "string" },
+        "bodyParagraphs": { "type": "array", "items": { "type": "string" } },
+        "closingParagraph": { "type": "string" },
+        "signOff": { "type": "string" }
+      }
+    },
+    "template": { "enum": ["harvard", "modern"], "default": "harvard" },
+    "experienceHeaderStyle": {
+      "enum": ["classic", "role-company", "one-line"],
+      "description": "classic: COMPANY + location / Title + dates on two lines. one-line: COMPANY | Title + dates, no location."
+    },
+    "experienceCompanyMode": {
+      "enum": ["separate-titles", "single-title"],
+      "default": "separate-titles",
+      "description": "For consecutive roles at one company, show every job title separately, or show only the first title and merge later roles into bullets."
+    },
+    "language": { "enum": ["English", "Vietnamese", "Japanese", "Korean", "Chinese"] },
+    "sectionsOrder": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/section" },
+      "description": "Render order. Harvard early-career: objective, education, experience, projects, skills, certificates."
+    },
+    "disabledSections": { "type": "array", "items": { "$ref": "#/$defs/section" } }
   },
-  "additionalProperties": false,
   "$defs": {
-    "bullet": { "type": "object", "required": ["type", "text"], "properties": { "id": { "type": "string" }, "type": { "enum": ["header", "l1", "l2", "l3"] }, "text": { "type": "string" } } },
-    "entry": { "type": "object", "required": ["position", "company", "dates", "bullets"], "properties": { "position": { "type": "string" }, "company": { "type": "string" }, "location": { "type": "string" }, "dates": { "type": "string" }, "pageBreakBefore": { "type": "boolean", "default": false }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
-    "project": { "type": "object", "required": ["projectName", "overview", "bullets"], "properties": { "projectName": { "type": "string", "description": "Render with the exact casing entered here; project titles are not company names." }, "projectLink": { "type": "string" }, "overview": { "type": "string", "description": "Real project context: product/system, domain, users, purpose and verified scale or scope; keep candidate contributions in bullets." }, "dates": { "type": "string", "description": "Verified project activity period, used for reverse-chronological ordering." }, "technologies": { "type": "string", "description": "Concise relevant stack, rendered as a Technologies bullet before contribution bullets." }, "pageBreakBefore": { "type": "boolean", "default": false }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
-    "customEntry": { "type": "object", "properties": { "position": { "type": "string" }, "positionDates": { "type": "string" }, "company": { "type": "string" }, "location": { "type": "string" }, "dates": { "type": "string" }, "pageBreakBefore": { "type": "boolean", "default": false }, "bullets": { "type": "array", "items": { "$ref": "#/$defs/bullet" } } } },
-    "customSkill": { "type": "object", "required": ["skill", "description"], "properties": { "skill": { "type": "string" }, "description": { "type": "string" } } },
-    "customSection": {
-      "type": "object",
-      "required": ["id", "title", "entries"],
-      "properties": {
-        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
-        "title": { "type": "string", "description": "Visible H1 section heading." },
-        "preset": { "enum": ["summary", "experience", "skills"], "default": "experience" },
-        "experienceStyle": { "enum": ["inherit", "hierarchy", "classic", "role-company", "one-line"], "description": "hierarchy always uses company as H2 and optionally shows job title as H3." },
-        "showCompanyDates": { "type": "boolean", "default": true },
-        "showPosition": { "type": "boolean", "default": false },
-        "showPositionDates": { "type": "boolean", "default": false },
-        "summaryText": { "type": "string" },
-        "skills": { "type": "array", "items": { "$ref": "#/$defs/customSkill" } },
-        "entries": { "type": "array", "items": { "$ref": "#/$defs/customEntry" } }
+    "section": { "enum": ["summary", "objective", "skills", "experience", "projects", "education", "certificates"] },
+    "bullets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "Any short unique string" },
+          "type": { "enum": ["l1", "l2", "l3", "header"], "default": "l1" },
+          "text": { "type": "string", "description": "Supports **bold**, *italic*, <u>underline</u>. Bold 1-2 key phrases; no bold Label: prefix on every bullet." }
+        },
+        "required": ["type", "text"]
       }
     }
   }
