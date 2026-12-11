@@ -1,7 +1,8 @@
 import type { AvatarStyle, BulletChars, CoverLetterData, CVData, CvTemplate, ExperienceCompanyMode, ExperienceHeaderStyle, SectionKey } from '@/types/cv'
-import { CV_LANGUAGE_SECTION_LABELS, DEFAULT_AVATAR_STYLE, DEFAULT_SECTION_LABELS, DEFAULT_SECTIONS_ORDER } from '@/types/cv'
+import { DEFAULT_AVATAR_STYLE, DEFAULT_CV_TEMPLATE } from '@/types/cv'
 import { DEFAULT_FORMAT_CONFIG, validateFormatConfig, type CvFormatConfig } from './format'
 import { isReferenceDocxContent } from '@/utils/referenceDocxLayout'
+import { normalizeDisabledSections, normalizeSectionOrder, resolvePdfSectionLabels } from '@/utils/cvContent'
 
 export interface CvPayload {
   cv: CVData
@@ -129,8 +130,8 @@ export function validatePayload(value: unknown): string[] {
   return errors
 }
 
-/** Normalizes the CLI input while retaining the caller's default for older combined JSON. */
-export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig, defaultTemplate: CvTemplate = 'harvard'): CvPayload {
+/** Resolves CLI input to the same content and default template used by the editor. */
+export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig): CvPayload {
   const errors = validatePayload(value)
   if (errors.length) throw new Error(errors.join('\n'))
   const wrapper = value as Record<string, unknown>
@@ -141,7 +142,6 @@ export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig
     ? (formatOverride as unknown as Record<string, unknown>).experienceCompanyMode
     : isRecord(wrapper.config) ? wrapper.config.experienceCompanyMode : undefined
   const language = typeof format.language === 'string' ? format.language : DEFAULT_FORMAT_CONFIG.language
-  const languageLabels = CV_LANGUAGE_SECTION_LABELS[language] ?? DEFAULT_SECTION_LABELS
   const labels = isRecord(layout.sectionLabels) ? layout.sectionLabels : isRecord(layout.customSectionLabels) ? layout.customSectionLabels : {}
   const bulletChars = isRecord(format.bulletChars) ? format.bulletChars : {}
   const avatarStyle = isRecord(format.avatarStyle) ? format.avatarStyle : {}
@@ -149,7 +149,7 @@ export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig
   return {
     cv: raw.cv as unknown as CVData,
     coverLetter: isRecord(raw.coverLetter) ? (raw.coverLetter as unknown as CoverLetterData) : undefined,
-    template: format.template === 'modern' || format.template === 'harvard' ? format.template : defaultTemplate,
+    template: format.template === 'modern' || format.template === 'harvard' ? format.template : DEFAULT_CV_TEMPLATE,
     referenceDocxLayout: typeof format.referenceDocxLayout === 'boolean'
       ? format.referenceDocxLayout
       : isReferenceDocxContent(wrapper),
@@ -157,17 +157,17 @@ export function normalizePayload(value: unknown, formatOverride?: CvFormatConfig
     sizeMultiplier: typeof format.sizeMultiplier === 'number' ? format.sizeMultiplier : DEFAULT_FORMAT_CONFIG.sizeMultiplier,
     selectedFont: typeof format.selectedFont === 'string' ? format.selectedFont : DEFAULT_FORMAT_CONFIG.selectedFont,
     customFontName: typeof format.customFontName === 'string' ? format.customFontName : '',
-    sectionsOrder: Array.isArray(layout.sectionsOrder) ? (layout.sectionsOrder as SectionKey[]) : [...DEFAULT_SECTIONS_ORDER],
-    disabledSections: Array.isArray(layout.disabledSections) ? (layout.disabledSections as SectionKey[]) : ['objective'],
+    sectionsOrder: normalizeSectionOrder(layout.sectionsOrder),
+    disabledSections: normalizeDisabledSections(layout.disabledSections),
     experienceHeaderStyle: format.experienceHeaderStyle === 'role-company' || format.experienceHeaderStyle === 'one-line' ? format.experienceHeaderStyle : 'classic',
     experienceCompanyMode: layout.experienceCompanyMode === 'single-title' || legacyCompanyMode === 'single-title' ? 'single-title' : 'separate-titles',
     sectionBreakWrap: format.sectionBreakWrap === true,
     bulletChars: {
-      l1: typeof bulletChars.l1 === 'string' ? bulletChars.l1 : '•',
-      l2: typeof bulletChars.l2 === 'string' ? bulletChars.l2 : '◦',
-      l3: typeof bulletChars.l3 === 'string' ? bulletChars.l3 : '▪',
+      l1: typeof bulletChars.l1 === 'string' && bulletChars.l1 ? bulletChars.l1 : '•',
+      l2: typeof bulletChars.l2 === 'string' && bulletChars.l2 ? bulletChars.l2 : '◦',
+      l3: typeof bulletChars.l3 === 'string' && bulletChars.l3 ? bulletChars.l3 : '▪',
     },
-    customSectionLabels: Object.fromEntries(SECTION_KEYS.map((key) => [key, typeof labels[key] === 'string' && labels[key] ? labels[key] : languageLabels[key]])) as Record<SectionKey, string>,
+    customSectionLabels: resolvePdfSectionLabels(language, labels),
     avatarStyle: {
       shape: avatarStyle.shape === 'square' || avatarStyle.shape === 'circle' ? avatarStyle.shape : DEFAULT_AVATAR_STYLE.shape,
       position: avatarStyle.position === 'right' || avatarStyle.position === 'center' ? avatarStyle.position : DEFAULT_AVATAR_STYLE.position,

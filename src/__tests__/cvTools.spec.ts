@@ -1,11 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { resolve, dirname } from 'node:path'
 import { renderCv, type RenderCvOptions } from '@/utils/pdf/renderCv'
 import { auditCv } from '@/utils/cvAudit'
-import { parseCvJsonText, inferMode, findHandoffLink, readHandoffFromUrl, buildShareLink } from '@/utils/handoff'
+import { parseCvJsonText, inferMode, findHandoffLink, readHandoffFromUrl, buildShareLink, compactStateForShare } from '@/utils/handoff'
 import { resolvePdfFont } from '@/utils/fonts'
 import { CV_LANGUAGE_SECTION_LABELS, type CVData, type SectionKey } from '@/types/cv'
 
@@ -64,12 +64,18 @@ describe('renderCv', () => {
     const cv = { ...normalize(sample), location: 'Thành phố Hồ Chí Minh' }
     const res = renderCv(options(cv))
     expect(res.ok).toBe(false)
-    if (!res.ok) expect(res.needsFonts).toBe('latin')
+    if (!res.ok) expect(res.needsFonts).toBe('notosans')
     expect(resolvePdfFont('times', '', 'English', 'Ho Chi Minh City • 07/2025 – Present').embed).toBeNull()
   })
 })
 
 describe('handoff', () => {
+  it('preserves the Python DOCX layout when a CV and config are imported together', () => {
+    const content = { cv: { name: 'Ada Lovelace', experiences: [] }, layout: { sectionsOrder: ['summary'] } }
+    expect(parseCvJsonText(JSON.stringify({ content, config: {} })).referenceDocxLayout).toBe(true)
+    expect(parseCvJsonText(JSON.stringify({ content, config: { referenceDocxLayout: false } })).referenceDocxLayout).toBe(false)
+  })
+
   it('parses an AI reply with chatter and a fenced block', () => {
     const reply = 'Here you go:\n```json\n{"cv":{"objective":"x"}}\n```\nQuestions: ...'
     const data = parseCvJsonText(reply)
@@ -79,11 +85,12 @@ describe('handoff', () => {
   })
 
   it('round-trips a compressed share link and a plain URI-encoded link', async () => {
-    const link = await buildShareLink(sample)
+    vi.stubEnv('VITE_SHARE_API_URL', '')
+    const link = await buildShareLink(sample).finally(() => vi.unstubAllEnvs())
     const hash = findHandoffLink(`Open this: ${link} then check`)
     expect(hash?.startsWith('#cv=z:')).toBe(true)
     const back = await readHandoffFromUrl(hash!)
-    expect(back?.data).toEqual(sample)
+    expect(back?.data).toEqual(compactStateForShare(sample))
     expect(back?.mode).toBe('replace')
 
     const plain = await readHandoffFromUrl('#cv=' + encodeURIComponent('{"cv":{"objective":"y"}}') + '&mode=merge')
@@ -93,6 +100,20 @@ describe('handoff', () => {
     const b64 = Buffer.from(JSON.stringify({ coverLetter: { greeting: 'Xin chào' } }), 'utf-8').toString('base64url')
     const fromB64 = await readHandoffFromUrl(`#cv=b64:${b64}`)
     expect(fromB64?.data).toEqual({ coverLetter: { greeting: 'Xin chào' } })
+  })
+
+  it('round-trips offline share links on browsers without compression streams', async () => {
+    vi.stubEnv('VITE_SHARE_API_URL', '')
+    vi.stubGlobal('CompressionStream', undefined)
+    vi.stubGlobal('DecompressionStream', undefined)
+    try {
+      const { hash } = new URL(await buildShareLink(sample))
+      expect(hash).toMatch(/^#cv=z:/)
+      expect((await readHandoffFromUrl(hash))?.data).toEqual(compactStateForShare(sample))
+    } finally {
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
   })
 })
 
@@ -127,8 +148,9 @@ describe('check parity (site vs skill script)', () => {
 describe('skill package', () => {
   it('keeps public/ai in sync with the skill references', () => {
     for (const [pub, src] of [
-      ['public/ai/cv-writing-rules.md', 'skills/cv-editor/references/writing-rules.md'],
-      ['public/ai/schema.json', 'skills/cv-editor/references/schema.json'],
+      ['public/ai/cv-writing-rules.md', 'skills/cv-writer/references/content.md'],
+      ['public/ai/schema.json', 'skills/cv-writer/references/content.schema.json'],
+      ['public/ai/config.schema.json', 'skills/cv-writer/references/config.schema.json'],
     ] as const) {
       expect(readFileSync(resolve(root, pub), 'utf-8'), `${pub} is stale, run npm run skill`).toBe(
         readFileSync(resolve(root, src), 'utf-8'),

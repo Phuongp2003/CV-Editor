@@ -100,3 +100,52 @@ for (const name of writerSkillNames) {
 const writerZip = zipSync(writerFiles, { level: 9 })
 writeFileSync(join(pub, 'fynx-cv-writer-skill.zip'), writerZip)
 console.log(`fynx-cv-writer-skill.zip: ${Object.keys(writerFiles).length} files, ${(writerZip.length / 1024).toFixed(1)} KB`)
+
+const writerPlugin = {
+  $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+  name: 'fynx-cv-writer',
+  version: JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version,
+  description: 'Write and tailor truthful CVs and cover letters for Fynx CV.',
+  extensions: {
+    'com.openai': {
+      onboardingSkill: './skills/cv-writer-setup/SKILL.md',
+      interface: {
+        displayName: 'Fynx CV Writer',
+        shortDescription: 'Write CVs and cover letters',
+        longDescription: 'Create a CV, tailor an existing CV to a job description, or draft a cover letter using facts you provide. Review and edit the resulting CV in Fynx CV Editor. The plugin asks for missing information before drafting and uses no external account connection.',
+        developerName: 'Pham Bui Nam Phuong',
+        category: 'Productivity',
+        capabilities: ['skills'],
+        websiteURL: 'https://cv-editor.fynx.io.vn/',
+        logo: './assets/icon.svg',
+        composerIcon: './assets/icon.svg',
+        defaultPrompt: [
+          'Help me create a CV for a role. Ask me for the facts you need before drafting.',
+          'Tailor my existing CV to a job description using only my verified experience.',
+          'Draft a cover letter from my CV and the job description.',
+        ],
+      },
+    },
+  },
+}
+const pluginFiles = Object.fromEntries(
+  Object.entries(writerFiles).map(([path, file]) => [`skills/${path}`, file]),
+)
+pluginFiles['plugin.json'] = [strToU8(JSON.stringify(writerPlugin, null, 2)), { mtime: fixedDate }]
+pluginFiles['assets/icon.svg'] = [readFileSync(join(pub, 'icon.svg')), { mtime: fixedDate }]
+pluginFiles['skills/cv-writer-setup/SKILL.md'] = [
+  readFileSync(join(root, 'skills', 'cv-writer-setup', 'SKILL.md')),
+  { mtime: fixedDate },
+]
+writeFileSync(join(pub, 'fynx-cv-writer-plugin.zip'), zipSync(pluginFiles, { level: 9 }))
+
+const standaloneWriter = Object.fromEntries(
+  Object.entries(writerFiles).filter(([path]) => path.startsWith('cv-writer/')),
+)
+writeFileSync(join(pub, 'cv-writer.zip'), zipSync(standaloneWriter, { level: 9 }))
+
+if (process.argv.includes('--copy-to-dist')) {
+  for (const archive of ['cv-editor-skill.zip', 'cv-writer.zip', 'fynx-cv-writer-skill.zip', 'fynx-cv-writer-plugin.zip']) {
+    copyFileSync(join(pub, archive), join(root, 'dist', archive))
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-//#region node_modules/@babel/runtime/helpers/esm/typeof.js
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/@babel/runtime/helpers/esm/typeof.js
 function e(t) {
 	"@babel/helpers - typeof";
 	return e = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {

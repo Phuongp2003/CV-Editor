@@ -6,6 +6,7 @@ import { useAudit } from '@/composables/useAudit'
 import { useImport } from '@/composables/useImport'
 import { useShareManager } from '@/composables/useShareManager'
 import { AI_TASKS, AI_ROLES, buildAiPrompt, buildSkillRequest, type AiTask, type AiRole } from '@/utils/aiPrompt'
+import { MARKETPLACE_ADD_COMMAND, WRITER_INSTALL_URL, WRITER_SKILLS_ARCHIVE, webPluginUrl, writerChatUrl, writerWebChatUrl } from '@/utils/aiPlugin'
 import { findHandoffLink, looksLikeCvJson } from '@/utils/handoff'
 
 const open = defineModel<boolean>('open', { default: false })
@@ -28,7 +29,7 @@ function readRole(): AiRole {
 const role = ref<AiRole>(readRole())
 const includeCv = ref(true)
 const reply = ref('')
-const copied = ref<'' | 'skill' | 'prompt'>('')
+const copied = ref<'' | 'skill' | 'prompt' | 'marketplace'>('')
 const cvLink = ref<string | null>(null)
 
 async function refreshCvLink() {
@@ -59,19 +60,27 @@ watch(role, (v) => {
 
 const taskInfo = computed(() => AI_TASKS.find((x) => x.id === task.value)!)
 const siteUrl = computed(() => window.location.origin + (import.meta.env.BASE_URL || '/'))
-const skillZip = computed(() => `${siteUrl.value}cv-editor-skill.zip?v=${import.meta.env.VITE_APP_VERSION || '1.1.1'}`)
+const archiveVersion = encodeURIComponent(import.meta.env.VITE_APP_VERSION || 'dev')
+const skillZip = computed(() => `${siteUrl.value}cv-writer.zip?v=${archiveVersion}`)
+const skillsZip = computed(() => `${siteUrl.value}${WRITER_SKILLS_ARCHIVE}?v=${archiveVersion}`)
+const pluginZip = computed(() => `${siteUrl.value}fynx-cv-writer-plugin.zip?v=${archiveVersion}`)
 
-const skillRequest = computed(() =>
-  buildSkillRequest({
-    task: task.value,
-    role: role.value,
-    siteUrl: siteUrl.value,
-    cvLanguage: store.language,
-    chatLanguage: store.uiLanguage,
-    cvLink: cvLink.value,
-    jobDescription: store.jobDescription,
-  }),
-)
+const requestInput = computed(() => ({
+  task: task.value,
+  role: role.value,
+  siteUrl: siteUrl.value,
+  cvLanguage: store.language,
+  chatLanguage: store.uiLanguage,
+  cvLink: cvLink.value,
+  jobDescription: store.jobDescription,
+}))
+const skillRequest = computed(() => buildSkillRequest(requestInput.value))
+const desktopChatUrl = computed(() => writerChatUrl(skillRequest.value))
+// Keep CV links and job descriptions out of the web URL. The full request is available to copy.
+const webChatUrl = computed(() => writerWebChatUrl(
+  `Use @Fynx CV writer if available.\n${buildSkillRequest({ ...requestInput.value, cvLink: null, jobDescription: '' })}`,
+))
+const sharedWebPluginUrl = webPluginUrl(import.meta.env.VITE_CHATGPT_WRITER_PLUGIN_URL)
 
 const fullPrompt = computed(() =>
   buildAiPrompt({
@@ -92,8 +101,13 @@ const CHATS = [
   { name: 'Claude', url: 'https://claude.ai/new' },
 ]
 
-async function copy(kind: 'skill' | 'prompt', openUrl?: string) {
-  await navigator.clipboard.writeText(kind === 'skill' ? skillRequest.value : fullPrompt.value)
+async function copy(kind: Exclude<typeof copied.value, ''>, openUrl?: string) {
+  const text = {
+    skill: skillRequest.value,
+    prompt: fullPrompt.value,
+    marketplace: MARKETPLACE_ADD_COMMAND,
+  }[kind]
+  await navigator.clipboard.writeText(text)
   copied.value = kind
   setTimeout(() => (copied.value = ''), 2500)
   if (openUrl) window.open(openUrl, '_blank', 'noopener')
@@ -154,32 +168,111 @@ async function doImport() {
         <section class="flex flex-col gap-3">
           <h3 class="step"><span>2</span>{{ t('ai_step2') }}</h3>
 
-          <div class="rounded-xl border border-primary/40 bg-primary/5 p-4 flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <p class="text-sm font-semibold text-highlighted flex items-center gap-2">
-                  <UIcon name="i-lucide-puzzle" class="size-4 text-primary" />{{ t('ai_skill_title') }}
-                  <UBadge size="sm" variant="soft">{{ t('recommended') }}</UBadge>
-                </p>
-                <p class="text-xs text-muted mt-1">{{ t('ai_skill_desc') }}</p>
-              </div>
-              <UButton :to="skillZip" target="_blank" download color="neutral" variant="outline" size="sm" icon="i-lucide-download" :label="t('ai_skill_download')" />
+          <div class="flex flex-col gap-3 rounded-xl border border-primary/40 bg-primary/5 p-4">
+            <div>
+              <p class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+                <UIcon name="i-lucide-puzzle" class="size-4 text-primary" />
+                Fynx CV writer
+              </p>
+              <p class="mt-1 text-sm text-muted">{{ t('ai_desktop_desc') }}</p>
             </div>
-            <ul class="text-xs text-muted list-disc pl-5 flex flex-col gap-0.5">
-              <li>{{ t('ai_skill_install_code') }} <code class="text-toned">~/.claude/skills/</code></li>
-              <li>{{ t('ai_skill_install_app') }}</li>
-              <li>{{ t('ai_skill_install_other') }}</li>
-            </ul>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap gap-2">
               <UButton
+                :to="desktopChatUrl"
+                external
+                icon="i-lucide-arrow-up-right"
+                :label="t('ai_desktop_open')"
+              />
+              <UButton
+                :to="webChatUrl"
+                target="_blank"
+                external
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-globe"
+                :label="t('ai_web_open')"
+              />
+              <UButton
+                color="neutral"
+                variant="outline"
                 :icon="copied === 'skill' ? 'i-lucide-check' : 'i-lucide-copy'"
                 :label="copied === 'skill' ? t('copied') : t('ai_skill_copy')"
                 @click="copy('skill')"
               />
-              <span class="text-xs text-muted">{{ t('ai_skill_copy_help') }}</span>
             </div>
-            <pre class="max-h-40 overflow-auto rounded-lg bg-default border border-default p-3 text-[11px] leading-relaxed whitespace-pre-wrap break-all text-toned">{{ skillRequest }}</pre>
+            <p class="text-xs text-muted">{{ t('ai_web_prompt_help') }}</p>
           </div>
+
+          <UCollapsible class="rounded-xl border border-default">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              block
+              icon="i-lucide-package"
+              trailing-icon="i-lucide-chevron-down"
+              :label="t('ai_install_title')"
+              class="justify-between"
+            />
+            <template #content>
+              <dl class="flex flex-col gap-4 px-4 pb-4 text-sm">
+                <div class="space-y-2">
+                  <dt class="font-medium text-highlighted">ChatGPT Desktop · Codex CLI</dt>
+                  <dd class="text-muted">{{ t('ai_install_codex') }}</dd>
+                  <dd class="flex flex-wrap items-center gap-2">
+                    <code class="break-all rounded bg-elevated px-2 py-1 text-xs text-toned">{{ MARKETPLACE_ADD_COMMAND }}</code>
+                    <UButton
+                      color="neutral"
+                      variant="outline"
+                      size="xs"
+                      :icon="copied === 'marketplace' ? 'i-lucide-check' : 'i-lucide-copy'"
+                      :label="copied === 'marketplace' ? t('copied') : t('ai_install_copy_command')"
+                      @click="copy('marketplace')"
+                    />
+                    <UButton
+                      :to="WRITER_INSTALL_URL"
+                      external
+                      color="neutral"
+                      variant="outline"
+                      size="xs"
+                      :label="t('ai_install_desktop_plugin')"
+                    />
+                  </dd>
+                </div>
+                <div class="space-y-2">
+                  <dt class="font-medium text-highlighted">ChatGPT web</dt>
+                  <dd class="text-muted">{{ t('ai_install_chatgpt_web') }}</dd>
+                  <dd class="flex flex-wrap gap-2">
+                    <UButton
+                      :to="sharedWebPluginUrl ?? 'https://chatgpt.com/plugins'"
+                      target="_blank"
+                      external
+                      color="neutral"
+                      variant="outline"
+                      size="xs"
+                      icon="i-lucide-arrow-up-right"
+                      :label="t(sharedWebPluginUrl ? 'ai_install_web_plugin' : 'ai_install_web_directory')"
+                    />
+                    <UButton :to="pluginZip" download color="neutral" variant="outline" size="xs" icon="i-lucide-download" :label="t('ai_install_plugin_zip')" />
+                    <UButton :to="skillZip" download color="neutral" variant="outline" size="xs" icon="i-lucide-download" :label="t('ai_install_skill_zip')" />
+                  </dd>
+                </div>
+                <div class="space-y-2">
+                  <dt class="font-medium text-highlighted">Claude Desktop · Claude web</dt>
+                  <dd class="text-muted">{{ t('ai_install_claude') }}</dd>
+                  <dd>
+                    <UButton :to="skillZip" download color="neutral" variant="outline" size="xs" icon="i-lucide-download" :label="t('ai_install_skill_zip')" />
+                  </dd>
+                </div>
+                <div class="space-y-2">
+                  <dt class="font-medium text-highlighted">{{ t('ai_install_agents_title') }}</dt>
+                  <dd class="text-muted">{{ t('ai_install_agents') }}</dd>
+                  <dd>
+                    <UButton :to="skillsZip" download color="neutral" variant="outline" size="xs" icon="i-lucide-download" :label="t('ai_install_skills_zip')" />
+                  </dd>
+                </div>
+              </dl>
+            </template>
+          </UCollapsible>
 
           <UCollapsible class="rounded-xl border border-default">
             <UButton

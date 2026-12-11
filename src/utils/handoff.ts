@@ -10,6 +10,9 @@
  *   &mode=merge                     apply as a patch instead of replacing the whole CV
  */
 
+import { isReferenceDocxContent } from '@/utils/referenceDocxLayout'
+import { deflateSync, inflateSync } from 'fflate'
+
 export type ApplyMode = 'replace' | 'merge'
 
 export interface HandoffPayload {
@@ -72,6 +75,9 @@ function normalizeCvPayload(value: unknown): Record<string, unknown> {
     ? bundle.config as Record<string, unknown>
     : {}
   const normalized = { ...cvContent, ...config }
+  if (typeof normalized.referenceDocxLayout !== 'boolean' && isReferenceDocxContent(cvContent)) {
+    normalized.referenceDocxLayout = true
+  }
   delete normalized.layout
   delete normalized.config
   if (Array.isArray(layout.sectionsOrder)) normalized.sectionsOrder = layout.sectionsOrder
@@ -143,9 +149,16 @@ function bytesToB64url(bytes: Uint8Array): string {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-async function pipeBytes(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
-  const out = new Response(bytes as BodyInit).body!.pipeThrough(stream)
-  return new Uint8Array(await new Response(out).arrayBuffer())
+async function transformShareBytes(bytes: Uint8Array, compress: boolean) {
+  try {
+    const stream = compress ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw')
+    const out = new Response(bytes as BodyInit).body!.pipeThrough(stream)
+    return new Uint8Array(await new Response(out).arrayBuffer())
+  } catch (error) {
+    // Older Android browsers lack the streams or reject the raw DEFLATE format.
+    if (!(error instanceof ReferenceError || error instanceof TypeError)) throw error
+    return compress ? deflateSync(bytes) : inflateSync(bytes)
+  }
 }
 
 async function fetchShortSharePayload(id: string): Promise<Record<string, unknown>> {
@@ -158,7 +171,7 @@ async function fetchShortSharePayload(id: string): Promise<Record<string, unknow
   }
   const body = (await res.json()) as { payload?: string }
   if (!body.payload) throw new Error('invalid_format')
-  const bytes = await pipeBytes(b64urlToBytes(body.payload), new DecompressionStream('deflate-raw'))
+  const bytes = await transformShareBytes(b64urlToBytes(body.payload), false)
   return parseCvJsonText(new TextDecoder().decode(bytes))
 }
 
@@ -167,7 +180,7 @@ async function decodeValue(value: string): Promise<{ data: Record<string, unknow
     return { data: await fetchShortSharePayload(value), source: 'remote' }
   }
   if (value.startsWith('z:')) {
-    const bytes = await pipeBytes(b64urlToBytes(value.slice(2)), new DecompressionStream('deflate-raw'))
+    const bytes = await transformShareBytes(b64urlToBytes(value.slice(2)), false)
     return { data: parseCvJsonText(new TextDecoder().decode(bytes)), source: 'link' }
   }
   if (value.startsWith('b64:')) {
@@ -240,7 +253,7 @@ export function clearHandoffFromUrl() {
 export async function packState(state: unknown): Promise<string> {
   const compact = compactStateForShare(state)
   const bytes = new TextEncoder().encode(JSON.stringify(compact))
-  const packed = await pipeBytes(bytes, new CompressionStream('deflate-raw'))
+  const packed = await transformShareBytes(bytes, true)
   return bytesToB64url(packed)
 }
 

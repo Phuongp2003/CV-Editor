@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { t as e } from "./fynx-cv.mjs";
-//#region node_modules/html2canvas/dist/html2canvas.js
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/html2canvas/dist/html2canvas.js
 var t = /* @__PURE__ */ e(((e, t) => {
 	(function(n, r) {
 		typeof e == "object" && t !== void 0 ? t.exports = r() : typeof define == "function" && define.amd ? define(r) : (n = typeof globalThis < "u" ? globalThis : n || self, n.html2canvas = r());

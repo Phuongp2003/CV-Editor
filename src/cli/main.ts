@@ -5,10 +5,10 @@ import { deflateRawSync, inflateRawSync } from 'node:zlib'
 import { auditCv } from '@/utils/cvAudit'
 import { exportCoverLetterDocx, exportDocx } from '@/utils/docxExporter'
 import { normalizeCoverLetter } from '@/utils/coverLetterData'
+import { normalizeCvContent } from '@/utils/cvContent'
 import { renderCoverLetterPdf } from '@/utils/pdf/renderCoverLetter'
 import { renderCv } from '@/utils/pdf/renderCv'
 import type { CoverLetterData } from '@/types/cv'
-import { DEFAULT_CV_TEMPLATE } from '@/types/cv'
 import { normalizePayload, validatePayload } from './payload'
 import { validateFormatConfig, type CvFormatConfig } from './format'
 
@@ -114,14 +114,17 @@ async function createShortShareLink(value: unknown, base: string, api: string): 
 }
 
 async function loadPdfFonts(group: 'notosans' | 'garamond') {
-  const fontDir = resolve(dirname(fileURLToPath(import.meta.url)), 'fonts')
+  const scriptDir = dirname(fileURLToPath(import.meta.url))
   const files = group === 'notosans'
     ? ['NotoSans-Regular-normal.js', 'NotoSans-Bold-normal.js']
     : ['EBGaramond-Regular-normal.js', 'EBGaramond-Bold-normal.js']
   const vars = group === 'notosans' ? ['fontNoto', 'fontNotoBold'] : ['fontEbg', 'fontEbgBold']
   const [regular, bold] = await Promise.all(
     files.map(async (file) => {
-      const source = await readFile(resolve(fontDir, file), 'utf8')
+      const source = await readFile(resolve(scriptDir, 'fonts', file), 'utf8').catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== 'ENOENT') throw error
+        return readFile(resolve(scriptDir, '../fonts', file), 'utf8')
+      })
       const encoded = source.match(/var \w+ = '([A-Za-z0-9+/=]+)'/)
       if (!encoded) throw new Error(`Invalid embedded font data: ${file}`)
       return encoded[1]
@@ -179,11 +182,7 @@ async function main() {
 
   const createOutput = command === 'create' ? option('--output') : undefined
   const format = extname(createOutput ?? '').toLowerCase() === '.docx' ? 'docx' : 'pdf'
-  const payload = normalizePayload(
-    raw,
-    suppliedConfig as CvFormatConfig | undefined,
-    format === 'docx' ? DEFAULT_CV_TEMPLATE : undefined,
-  )
+  const payload = normalizePayload(raw, suppliedConfig as CvFormatConfig | undefined)
   if (command === 'link') {
     const base = option('--base') ?? 'https://cv-editor.fynx.io.vn'
     try {
@@ -210,27 +209,28 @@ async function main() {
     return
   }
 
-  const coverLetter = format === 'docx' && payload.coverLetter
-    ? normalizeCoverLetter(payload.coverLetter, payload.cv)
+  const cv = normalizeCvContent(payload.cv)
+  const coverLetter = payload.coverLetter
+    ? normalizeCoverLetter(payload.coverLetter, cv)
     : payload.coverLetter
   const outputs = command === 'create' ? createOutputPaths(createOutput, format, coverLetter) : undefined
   if (outputs && format === 'docx') {
     const { outputPath, letter, letterOutput } = outputs
-    const cv = await exportDocx(payload)
+    const cvDocx = await exportDocx({ ...payload, cv })
     const cover = letter && letterOutput ? await exportCoverLetterDocx({
       coverLetter: letter,
       selectedFont: payload.selectedFont,
       customFontName: payload.customFontName,
       sizeMultiplier: payload.sizeMultiplier,
     }) : undefined
-    await writeFile(outputPath, Buffer.from(await cv.arrayBuffer()))
+    await writeFile(outputPath, Buffer.from(await cvDocx.arrayBuffer()))
     if (cover && letterOutput) await writeFile(letterOutput, Buffer.from(await cover.arrayBuffer()))
     jsonOutput({ ok: true, output: outputPath, coverLetterOutput: letterOutput })
     return
   }
 
   Object.assign(globalThis, { window: {} })
-  let renderSelectedFont = payload.selectedFont
+  const renderSelectedFont = payload.selectedFont
   const regularFontPath = option('--font-regular')
   const boldFontPath = option('--font-bold')
   if (Boolean(regularFontPath) !== Boolean(boldFontPath)) {
@@ -242,12 +242,10 @@ async function main() {
       throw new Error('Custom font files are currently supported for English and Vietnamese CVs; CJK languages use bundled Noto fonts')
     }
     await loadCustomPdfFonts(regularFontPath, boldFontPath)
-  } else if (payload.selectedFont === 'custom') {
-    throw new Error('config.selectedFont is "custom"; provide --font-regular and --font-bold TrueType files')
   }
 
   const renderOptions = {
-    cv: payload.cv,
+    cv,
     template: payload.template,
     language: payload.language,
     sizeMultiplier: payload.sizeMultiplier,
@@ -272,7 +270,7 @@ async function main() {
   if (command === 'audit') {
     const jdPath = option('--jd')
     const result = auditCv({
-      cv: payload.cv,
+      cv,
       disabledSections: payload.disabledSections,
       pageCount: rendered.pages,
       bulletChars: payload.bulletChars,

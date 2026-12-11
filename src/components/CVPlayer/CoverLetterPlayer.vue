@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { ref, defineAsyncComponent, onMounted, onUnmounted, watch } from 'vue'
 import { useCVStore } from '@/stores/cv'
 import { storeToRefs } from 'pinia'
 import { useI18n } from '@/composables/useI18n'
 import { ensureFonts } from '@/utils/fonts'
-import { renderCoverLetterPdf } from '@/utils/pdf/renderCoverLetter'
 
 const store = useCVStore()
+const props = defineProps<{ active: boolean; mobile: boolean }>()
+const MobilePdfPreview = defineAsyncComponent(() => import('./MobilePdfPreview.vue'))
 const {
   coverLetterData: cl,
   sizeMultiplier,
@@ -18,7 +19,8 @@ const {
 const pdfBlobUrl = ref<string | null>(null)
 const { t } = useI18n()
 
-function generatePDF(shouldDownload = false) {
+async function generatePDF(shouldDownload = false) {
+  const { renderCoverLetterPdf } = await import('@/utils/pdf/renderCoverLetter')
   if (!cl.value) return
   const rendered = renderCoverLetterPdf({
     coverLetter: cl.value,
@@ -40,13 +42,14 @@ function generatePDF(shouldDownload = false) {
 }
 
 function downloadPDF() {
+  if (debounceTimeout) clearTimeout(debounceTimeout)
   generatePDF(true)
 }
 
 let debounceTimeout: ReturnType<typeof setTimeout> | null = null
 function debouncedGeneratePDF() {
   if (debounceTimeout) clearTimeout(debounceTimeout)
-  debounceTimeout = setTimeout(() => generatePDF(), 400)
+  if (props.active) debounceTimeout = setTimeout(() => generatePDF(), 400)
 }
 
 watch([cl, sizeMultiplier, selectedFont, customFontName, language], debouncedGeneratePDF, { deep: true })
@@ -57,8 +60,10 @@ watch(
   },
 )
 
-onMounted(() => setTimeout(() => generatePDF(), 200))
+watch(() => props.active, debouncedGeneratePDF)
+onMounted(() => { if (props.active) generatePDF() })
 onUnmounted(() => {
+  if (debounceTimeout) clearTimeout(debounceTimeout)
   if (pdfBlobUrl.value) URL.revokeObjectURL(pdfBlobUrl.value)
 })
 </script>
@@ -76,9 +81,10 @@ onUnmounted(() => {
     </div>
 
     <!-- PDF Display Area -->
-    <div class="flex-1 relative bg-theme-muted flex flex-col">
+    <div class="flex-1 min-h-0 relative bg-theme-muted flex flex-col">
+      <MobilePdfPreview v-if="mobile && active && pdfBlobUrl && store.pdfBlob" :blob="store.pdfBlob" />
       <iframe
-        v-if="pdfBlobUrl"
+        v-else-if="!mobile && pdfBlobUrl"
         :key="pdfBlobUrl"
         :src="pdfBlobUrl + '#toolbar=0&navpanes=0'"
         class="w-full h-full flex-1 border-0"

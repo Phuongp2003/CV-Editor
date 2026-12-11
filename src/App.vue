@@ -40,6 +40,24 @@ const isShareOpen = ref(false)
 const startedBlank = ref(false)
 const initialPane = new URLSearchParams(window.location.search).get('view') === 'preview' ? 'preview' : 'edit'
 const mobilePane = ref<'edit' | 'preview'>(initialPane)
+const desktopMedia = window.matchMedia?.('(min-width: 64rem)')
+const isDesktop = ref(desktopMedia?.matches ?? true)
+const previewActive = computed(() => isDesktop.value || mobilePane.value === 'preview')
+const installPrompt = ref<(Event & { prompt(): Promise<unknown> }) | null>(null)
+function syncDesktop() {
+  isDesktop.value = desktopMedia?.matches ?? true
+}
+
+function offerInstall(event: Event) {
+  event.preventDefault()
+  installPrompt.value = event as NonNullable<typeof installPrompt.value>
+}
+
+async function installApp() {
+  const event = installPrompt.value
+  installPrompt.value = null
+  await event?.prompt()
+}
 const isDragging = ref(false)
 
 const showWelcome = computed(
@@ -87,6 +105,7 @@ const moreItems = computed(() => [
       onSelect: () => (store.uiLanguage = store.uiLanguage === 'Vietnamese' ? 'English' : 'Vietnamese'),
     },
     { label: t('simple_version'), icon: 'i-lucide-external-link', to: '/simple/', target: '_blank' },
+    ...(installPrompt.value ? [{ label: t('install_editor'), icon: 'i-lucide-smartphone', onSelect: installApp }] : []),
     { label: t('about_menu'), icon: 'i-lucide-info', onSelect: () => (isSettingsOpen.value = true) },
   ],
 ])
@@ -125,6 +144,8 @@ function onHashChange() {
 }
 
 onMounted(async () => {
+  desktopMedia?.addEventListener('change', syncDesktop)
+  window.addEventListener('beforeinstallprompt', offerInstall)
   installAgentApi(store)
   const fromLink = await importFromLocation()
   if (!fromLink) store.restoreAutosave()
@@ -132,6 +153,8 @@ onMounted(async () => {
   window.addEventListener('hashchange', onHashChange)
 })
 onUnmounted(() => {
+  desktopMedia?.removeEventListener('change', syncDesktop)
+  window.removeEventListener('beforeinstallprompt', offerInstall)
   window.removeEventListener('paste', onPaste)
   window.removeEventListener('hashchange', onHashChange)
 })
@@ -140,14 +163,14 @@ onUnmounted(() => {
 <template>
   <UApp :toaster="{ position: 'bottom-right' }">
     <div
-      class="h-dvh flex flex-col bg-muted text-default"
+      class="editor-shell flex flex-col bg-muted text-default"
       @dragover="onDragOver"
       @dragleave.self="isDragging = false"
       @drop="onDrop"
     >
       <!-- Header -->
-      <header class="h-14 shrink-0 border-b border-default bg-default px-3 sm:px-4 flex items-center gap-3">
-        <div class="flex items-center gap-2 shrink-0">
+      <header class="h-14 shrink-0 border-b border-default bg-default px-2 sm:px-4 flex items-center gap-1 sm:gap-3">
+        <div class="hidden min-[360px]:flex items-center gap-2 shrink-0">
           <div class="size-8 rounded-lg bg-primary text-inverted flex items-center justify-center text-sm font-bold select-none">CV</div>
           <span class="hidden md:block text-sm font-semibold text-highlighted">CV Editor</span>
         </div>
@@ -171,6 +194,7 @@ onUnmounted(() => {
           color="primary"
           variant="soft"
           :label="t('ai_btn')"
+          :aria-label="t('ai_btn')"
           :ui="{ label: 'hidden sm:inline' }"
           @click="openAi()"
         />
@@ -231,8 +255,8 @@ onUnmounted(() => {
             <CoverLetterEditor v-else />
           </div>
           <div class="min-h-0" :class="mobilePane === 'preview' ? 'block' : 'hidden lg:block'">
-            <CVPlayer v-if="store.activeWorkspace === 'cv'" />
-            <CoverLetterPlayer v-else />
+            <CVPlayer v-if="store.activeWorkspace === 'cv'" :active="previewActive" :mobile="!isDesktop" />
+            <CoverLetterPlayer v-else :active="previewActive" :mobile="!isDesktop" />
           </div>
         </div>
       </main>

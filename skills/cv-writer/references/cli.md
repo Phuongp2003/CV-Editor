@@ -24,9 +24,9 @@ node <skill>/scripts/fynx-cv.mjs audit content.json --jd job-description.txt
 
 DOCX uses the website's Word exporter and the same formatting options. A Python reference CV uses its reference layout automatically. Set optional `config.referenceDocxLayout` to `true` or `false` to select that layout explicitly. For custom DOCX fonts, set `config.customFontName` to the family name that Word should use.
 
-The PDF renderer is shared with the website. To match the web preview exactly, render the same `content.json` and the same complete `config.json`; section order, project titles, company-role grouping and entry page breaks are read from content, while entry pagination is in `config.json`. With `sectionBreakWrap: false`, entries move whole to a fresh page when they fit on one page; entries taller than one page can split. Keep project names in the casing entered in the content file.
+PDF uses the same renderer, content defaults, and Modern default template as the website. If the web session has custom formatting, pass the same complete `config.json` to reproduce it. Section order, project titles, company-role grouping and entry page breaks are read from content. With `sectionBreakWrap: false`, entries move whole to a fresh page when they fit on one page.
 
-For a custom TrueType font, set `selectedFont` to `custom` and pass both `--font-regular` and `--font-bold` for `create` or `audit`. The CLI embeds the supplied files in Latin-script PDFs; use matching regular and bold weights. CJK output uses its bundled Noto fonts.
+For an embedded custom TrueType font, set `selectedFont` to `custom` and pass both `--font-regular` and `--font-bold` for `create` or `audit`. If neither file is provided, the CLI uses the same font fallback as the website. Use the website for PDF output requiring the CJK font packs.
 
 The Worker stores the compressed CV for three days; anyone with the link can view it until expiry. This is the normal preview-link path because it avoids URL length limits. Configure another Worker endpoint with `--api` or `CV_EDITOR_SHARE_API_URL`.
 

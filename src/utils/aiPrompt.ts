@@ -121,7 +121,8 @@ export function buildSkillRequest(p: SkillRequestInput): string {
   const role = AI_ROLES.find((r) => r.id === p.role) ?? AI_ROLES[0]!
   const site = p.siteUrl.replace(/\/+$/, '')
   const lines = [
-    `Use the cv-editor skill (if you do not have it: ${site}/cv-editor-skill.zip?v=${import.meta.env.VITE_APP_VERSION || '1.1.3'}).`,
+    'Use the cv-writer skill to write the CV.',
+    `CV Editor: ${site}/`,
     `Task: ${TASK_SHORT[p.task]}`,
     `Field: ${role.label}. CV language: ${p.cvLanguage}. Talk to me in ${p.chatLanguage}.`,
   ]

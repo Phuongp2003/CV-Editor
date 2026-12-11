@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-//#region node_modules/dompurify/dist/purify.es.mjs
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/dompurify/dist/purify.es.mjs
 function e(e, t) {
 	(t == null || t > e.length) && (t = e.length);
 	for (var n = 0, r = Array(t); n < t; n++) r[n] = e[n];

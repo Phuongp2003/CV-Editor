@@ -3,7 +3,6 @@ import { ref, computed } from 'vue'
 import { useCVStore } from '@/stores/cv'
 import { useI18n } from '@/composables/useI18n'
 import { saveAs } from 'file-saver'
-import { exportDocx, exportCoverLetterDocx } from '@/utils/docxExporter'
 import { cleanUrl } from '@/utils/richText'
 import { CV_LANGUAGE_SECTION_LABELS } from '@/types/cv'
 import type { SectionKey } from '@/types/cv'
@@ -37,11 +36,7 @@ const menuItems = computed(() => [
 function executeDownload() {
   const filename = baseFileName()
   if (selectedFormat.value === 'pdf') {
-    if (store.pdfBlob) {
-      saveAs(store.pdfBlob, `${filename}.pdf`)
-    } else {
-      store.triggerDownload()
-    }
+    store.triggerDownload()
   } else if (selectedFormat.value === 'docx') {
     if (store.activeWorkspace === 'cover-letter') {
       executeCoverLetterDocxDownload(filename)
@@ -67,6 +62,7 @@ function executeJsonDownload(filename: string) {
 // Cover Letter DOCX Export
 async function executeCoverLetterDocxDownload(filename: string) {
   try {
+    const { exportCoverLetterDocx } = await import('@/utils/docxExporter')
     const blob = await exportCoverLetterDocx({
       coverLetter: store.coverLetterData,
       selectedFont: store.selectedFont,
@@ -503,6 +499,7 @@ ${groupedContinuation ? '' : sameCompany ? `      <div class="item-subheader">
 // DOCX Export
 async function executeDocxDownload(filename: string) {
   try {
+    const { exportDocx } = await import('@/utils/docxExporter')
     const blob = await exportDocx({
       cv: store.cvData,
       customSectionLabels: store.customSectionLabels,
@@ -530,6 +527,8 @@ async function executeDocxDownload(filename: string) {
       color="primary"
       icon="i-lucide-download"
       :label="store.activeWorkspace === 'cv' ? t('download_pdf') : t('download_btn') + ' PDF'"
+      :aria-label="t('download_pdf')"
+      :ui="{ label: 'hidden sm:inline' }"
       @click="download('pdf')"
     />
     <UDropdownMenu :items="menuItems" :content="{ align: 'end' }">

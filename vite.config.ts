@@ -34,6 +34,11 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
+      output: {
+        assetFileNames: (asset) => asset.names.includes('pdf.worker.min.mjs')
+          ? 'assets/[name]-[hash].js'
+          : 'assets/[name]-[hash][extname]',
+      },
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         simple: fileURLToPath(new URL('./simple/index.html', import.meta.url))

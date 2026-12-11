@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { t as e } from "./typeof-CvYXprKY.js";
+import { t as e } from "./typeof-DqotOdOs.js";
 import { n as t, t as n } from "./fynx-cv.mjs";
-//#region node_modules/core-js/internals/global-this.js
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/core-js/internals/global-this.js
 var r = /* @__PURE__ */ n(((e, t) => {
 	var n = function(e) {
 		return e && e.Math === Math && e;
@@ -1100,7 +1100,7 @@ function yt(e) {
 	};
 }
 //#endregion
-//#region node_modules/core-js/internals/to-string.js
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/core-js/internals/to-string.js
 var bt = /* @__PURE__ */ n(((e, t) => {
 	var n = Fe(), r = String;
 	t.exports = function(e) {
@@ -1607,13 +1607,13 @@ function en(t, n) {
 	return (n === "string" ? String : Number)(t);
 }
 //#endregion
-//#region node_modules/@babel/runtime/helpers/esm/toPropertyKey.js
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/@babel/runtime/helpers/esm/toPropertyKey.js
 function tn(t) {
 	var n = en(t, "string");
 	return e(n) == "symbol" ? n : n + "";
 }
 //#endregion
-//#region node_modules/@babel/runtime/helpers/esm/defineProperty.js
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/@babel/runtime/helpers/esm/defineProperty.js
 function nn(e, t, n) {
 	return (t = tn(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
@@ -1623,7 +1623,7 @@ function nn(e, t, n) {
 	}) : e[t] = n, e;
 }
 //#endregion
-//#region node_modules/core-js/internals/array-reduce.js
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/core-js/internals/array-reduce.js
 var rn = /* @__PURE__ */ n(((e, t) => {
 	var n = E(), r = N(), i = f(), a = ge(), o = TypeError, s = "Reduce of empty array with no initial value", c = function(e) {
 		return function(t, c, l, u) {
@@ -3075,7 +3075,7 @@ var Jn = function e() {
 	Hn(this, e), this.r = 0, this.g = 0, this.b = 0, this.a = 0, this.next = null;
 };
 //#endregion
-//#region node_modules/canvg/lib/index.es.js
+//#region ../../home/phuongp2003/mypj/cv-editor/node_modules/canvg/lib/index.es.js
 function Yn() {
 	var { DOMParser: e } = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {}, t = {
 		window: null,

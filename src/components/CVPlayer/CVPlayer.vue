@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, watch, computed, onMounted, onUnmounted } from 'vue'
+import { ref, watch, computed, defineAsyncComponent, onMounted, onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useCVStore } from '@/stores/cv'
 import { useI18n } from '@/composables/useI18n'
-import { CV_LANGUAGE_SECTION_LABELS } from '@/types/cv'
-import type { SectionKey } from '@/types/cv'
-import { renderCv } from '@/utils/pdf/renderCv'
+import { resolvePdfSectionLabels } from '@/utils/cvContent'
 import { ensureFonts } from '@/utils/fonts'
 
 const store = useCVStore()
+const props = defineProps<{ active: boolean; mobile: boolean }>()
+const MobilePdfPreview = defineAsyncComponent(() => import('./MobilePdfPreview.vue'))
 const { t } = useI18n()
 const {
   cvData: cv,
@@ -32,22 +32,13 @@ const isRendering = ref(false)
 const fontFellBack = ref(false)
 const renderError = ref('')
 
-const sectionLabels = computed(() => {
-  const defaults = (CV_LANGUAGE_SECTION_LABELS[language.value] || CV_LANGUAGE_SECTION_LABELS.English) as Record<
-    SectionKey,
-    string
-  >
-  const out = {} as Record<SectionKey, string>
-  ;(Object.keys(defaults) as SectionKey[]).forEach((k) => {
-    out[k] = (customSectionLabels.value[k] ?? '').trim() || defaults[k] || cv.value.customSections?.find((section) => `custom:${section.id}` === k)?.title || k
-  })
-  return out
-})
+const sectionLabels = computed(() => resolvePdfSectionLabels(language.value, customSectionLabels.value))
 
 async function generatePDF(shouldDownload = false): Promise<void> {
   isRendering.value = true
   renderError.value = ''
   try {
+    const { renderCv } = await import('@/utils/pdf/renderCv')
     const opts = {
       cv: cv.value,
       template: template.value,
@@ -89,7 +80,7 @@ async function generatePDF(shouldDownload = false): Promise<void> {
 let timer: ReturnType<typeof setTimeout> | null = null
 function scheduleRender() {
   if (timer) clearTimeout(timer)
-  timer = setTimeout(() => generatePDF(), 350)
+  if (props.active) timer = setTimeout(() => generatePDF(), 350)
 }
 
 watch(
@@ -114,11 +105,16 @@ watch(
 )
 watch(
   () => store.downloadTrigger,
-  () => generatePDF(true),
+  () => {
+    if (timer) clearTimeout(timer)
+    void generatePDF(true)
+  },
 )
 
-onMounted(() => generatePDF())
+watch(() => props.active, scheduleRender)
+onMounted(() => { if (props.active) void generatePDF() })
 onUnmounted(() => {
+  if (timer) clearTimeout(timer)
   if (pdfBlobUrl.value) URL.revokeObjectURL(pdfBlobUrl.value)
 })
 </script>
@@ -148,8 +144,9 @@ onUnmounted(() => {
     </div>
 
     <div class="flex-1 relative min-h-0">
+      <MobilePdfPreview v-if="mobile && active && pdfBlobUrl && store.pdfBlob" :blob="store.pdfBlob" />
       <iframe
-        v-if="pdfBlobUrl"
+        v-else-if="!mobile && pdfBlobUrl"
         :key="pdfBlobUrl"
         :src="pdfBlobUrl + '#toolbar=0&navpanes=0&view=FitH'"
         :title="t('pdf_preview_title')"
